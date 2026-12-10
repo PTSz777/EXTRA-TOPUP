@@ -27,7 +27,9 @@ function closeModal() {
   if (modalReturnFocus?.isConnected) modalReturnFocus.focus();
 }
 function iconFor(game) {
-  const logos={"Free Fire":"Freefirelogo.png","Mobile Legends":"MobileIsLegends.png","PUBG Mobile":"PUBG_Mobile_simple_logo_black.svg","RoV":"Arena_of_Valor_logo.png","Genshin Impact":"Genshin_Impact_wordmark.svg","Honor of Kings":"Honor_of_Kings_Wordmark_Logo.png","VALORANT":"VALORANT_logo.svg","Honkai: Star Rail":"Honkai_Star_Rail_logo.svg","Zenless Zone Zero":"Zenless_Zone_Zero_logo.svg","Wuthering Waves":"Wuthering_Waves_logo.svg"}; return logos[game] ? '<img src="https://commons.wikimedia.org/wiki/Special:FilePath/'+logos[game]+'?width=420" alt="'+escapeHtml(game)+' logo" loading="lazy" decoding="async">' : ({"Free Fire":"🔥","Mobile Legends":"⚔","PUBG Mobile":"🎯","RoV":"🛡","Genshin Impact":"✦","Honor of Kings":"👑"})[game] || "✦";
+  const logos={"Free Fire":"Freefirelogo.png","Mobile Legends":"MobileIsLegends.png","PUBG Mobile":"PUBG_Mobile_simple_logo_black.svg","RoV":"Arena_of_Valor_logo.png","Genshin Impact":"Genshin_Impact_wordmark.svg","Honor of Kings":"Honor_of_Kings_Wordmark_Logo.png","VALORANT":"Valorant_logo.svg","Honkai: Star Rail":"Honkai_Star_Rail_logo.png","Zenless Zone Zero":"Zenless_Zone_Zero_wordmark.svg","Wuthering Waves":"Wuthering_Waves_logo.svg","Roblox":"Roblox_Logo_2022.svg"};
+  const fallback=({"Free Fire":"🔥","Mobile Legends":"⚔","PUBG Mobile":"🎯","RoV":"🛡","Genshin Impact":"✦","Honor of Kings":"👑","VALORANT":"⚡","Honkai: Star Rail":"🚂","Zenless Zone Zero":"🎭","Wuthering Waves":"🌊","Roblox":"◈"})[game]||"✦";
+  return logos[game] ? '<img src="https://commons.wikimedia.org/wiki/Special:FilePath/'+logos[game]+'?width=420" alt="'+escapeHtml(game)+' logo" loading="lazy" decoding="async" onerror="this.onerror=null;this.outerHTML=\\''+fallback+'\\'">' : fallback;
 }
 function renderFilters() {
   const games = [...new Set(products.map(product => product.game))].sort((a, b) => a.localeCompare(b));
@@ -76,12 +78,13 @@ async function loadProducts() {
 function openOrder(id) {
   const p = products.find(item => item.id === id);
   if (!p) return;
+  const isGiftCard = p.type === "gift-card";
   showModal(`<div class="dialog-eyebrow">ORDER DETAILS</div><h2>ตรวจสอบแพ็กเกจ</h2><div class="order-summary"><span>${escapeHtml(p.game)}</span><b>${escapeHtml(p.name)}</b><strong>฿${money(p.price)}</strong></div>
-    <p class="form-hint">กรอกข้อมูลผู้เล่นให้ตรงกับในเกม ระบบจะสร้างเลขคำสั่งซื้อสำหรับติดตามสถานะ</p>
+    <p class="form-hint">${isGiftCard ? "เลือกมูลค่าบัตรและระบุช่องทางรับรหัส" : "กรอกข้อมูลผู้เล่นให้ตรงกับในเกม ระบบจะสร้างเลขคำสั่งซื้อสำหรับติดตามสถานะ"}</p>
     <form id="orderForm">
-      <label for="playerId">Player ID <span class="required-mark">จำเป็น</span></label><input id="playerId" required minlength="3" maxlength="60" placeholder="กรอก Player ID" autocomplete="off">
+${isGiftCard ? `<p class="form-hint">บัตร Roblox เป็นรหัสดิจิทัล แอดมินจะส่งรหัสให้หลังตรวจสอบยอดชำระ</p><label for="contact">LINE ID หรืออีเมลสำหรับรับรหัส <span class="required-mark">จำเป็น</span></label><input id="contact" required minlength="5" maxlength="100" placeholder="กรอกช่องทางติดต่อ" autocomplete="email">` : `      <label for="playerId">Player ID <span class="required-mark">จำเป็น</span></label><input id="playerId" required minlength="3" maxlength="60" placeholder="กรอก Player ID" autocomplete="off">
       <label for="serverId">Server ID <span class="optional-mark">ถ้ามี</span></label><input id="serverId" maxlength="40" placeholder="กรอก Server ID" autocomplete="off">
-      <label for="contact">ช่องทางติดต่อ <span class="optional-mark">ไม่บังคับ</span></label><input id="contact" maxlength="100" placeholder="LINE หรือเบอร์ติดต่อ" autocomplete="off">
+      <label for="contact">ช่องทางติดต่อ <span class="optional-mark">ไม่บังคับ</span></label><input id="contact" maxlength="100" placeholder="LINE หรือเบอร์ติดต่อ" autocomplete="off">``}
       <div id="orderError" class="inline-error hidden" role="alert"></div>
       <button class="primary-button" type="submit"><span>สร้างเลขคำสั่งซื้อ</span><span aria-hidden="true">→</span></button>
     </form>
@@ -91,7 +94,7 @@ function openOrder(id) {
     const button = event.submitter; button.disabled = true; button.innerHTML = "กำลังสร้างรายการ...";
     try {
       const data = await api("/api/orders", { method:"POST", body:JSON.stringify({
-        productId:id, playerId:$("playerId").value, serverId:$("serverId").value, contact:$("contact").value
+        productId:id, playerId:$("playerId")?.value || "", serverId:$("serverId")?.value || "", contact:$("contact")?.value || ""
       })});
       showModal(`<div class="success-mark" aria-hidden="true">✓</div><div class="dialog-eyebrow">ORDER CREATED</div><h2>สร้างรายการแล้ว</h2><p>เก็บเลขนี้ไว้ใช้ติดตามสถานะคำสั่งซื้อ</p>
         <div class="order-code-wrap"><span class="order-code">${escapeHtml(data.order.id)}</span><button class="copy-button" id="copyOrder" type="button">คัดลอกเลข</button></div>
@@ -170,7 +173,7 @@ async function showAdmin() {
       <div class="stat"><b>฿${money(summary.totalRevenue)}</b><span>ยอดที่ทำเครื่องหมายว่าชำระแล้ว</span></div>
     </div>
     <table class="admin-table"><thead><tr><th>รายการ</th><th>สินค้า / ผู้เล่น</th><th>ชำระเงิน / สถานะ</th></tr></thead><tbody>
-    ${orders.slice(0,50).map(o=>`<tr><td>${escapeHtml(o.id)}<br>฿${money(o.price)}</td><td>${escapeHtml(o.game)}<br>${escapeHtml(o.playerId)}</td><td><select data-status="${escapeHtml(o.id)}">
+    ${orders.slice(0,50).map(o=>`<tr><td>${escapeHtml(o.id)}<br>฿${money(o.price)}</td><td>${escapeHtml(o.game)}<br>${escapeHtml(o.playerId)}${o.contact ? `<br>${escapeHtml(o.contact)}` : ""}</td><td><select data-status="${escapeHtml(o.id)}">
       ${o.receiptUploaded ? `<button type="button" class="receipt-view" data-receipt="${escapeHtml(o.id)}">ดูสลิป</button>` : `<span class="no-receipt">ยังไม่มีสลิป</span>`}
       <select data-payment="${escapeHtml(o.id)}">${["ยังไม่ชำระ","ชำระแล้ว"].map(s=>`<option ${o.paymentStatus===s?"selected":""}>${s}</option>`).join("")}</select>
       <select data-status="${escapeHtml(o.id)}">${["รอตรวจสอบการชำระเงิน","กำลังดำเนินการ","เติมสำเร็จ","ยกเลิก"].map(s=>`<option ${o.status===s?"selected":""}>${s}</option>`).join("")}</select>
