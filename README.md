@@ -18,12 +18,14 @@
 4. ใน Railway → Variables ตั้งค่า:
    - `ADMIN_USERNAME` = ชื่อผู้ดูแลที่ต้องการ
    - `ADMIN_PASSWORD` = รหัสผ่านที่ยาวและไม่ซ้ำกับที่อื่น
-   - `SESSION_SECRET` = สุ่มข้อความยาวอย่างน้อย 32 ตัวอักษร
    - `STORE_NAME` = `EXTRA-TOPUP`
 5. ใน Railway → Settings → Networking ตรวจสอบ Public Domain ให้ชี้ไปยังพอร์ตที่แอปใช้
 
 ## Port สำคัญ
 แอปฟังที่ `0.0.0.0` และใช้ `process.env.PORT` ที่ Railway กำหนดให้อัตโนมัติ หาก Railway Logs แสดง `listening on 0.0.0.0:8080` ให้ตั้ง Target Port ของ Public Networking เป็น `8080` (หรือค่าที่ Logs แสดง) ไม่ต้อง hardcode 3000 ใน production
+
+## Environment Variables
+คัดลอก `.env.example` เป็น `.env` สำหรับทดสอบในเครื่อง และตั้ง `ADMIN_PASSWORD` เป็นรหัสผ่านที่คาดเดายาก ห้ามอัปโหลดไฟล์ `.env` หรือรหัสผ่านจริงขึ้น GitHub
 
 ## ทดสอบในเครื่อง
 ต้องติดตั้ง Node.js 20+
