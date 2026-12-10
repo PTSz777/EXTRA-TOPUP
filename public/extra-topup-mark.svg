@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">EXTRA-TOPUP brand mark</title>
+  <defs>
+    <linearGradient id="accent" x1="12" y1="10" x2="55" y2="54" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#e5ff8d"/>
+      <stop offset=".58" stop-color="#d4f46a"/>
+      <stop offset="1" stop-color="#a88cff"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="9" y1="8" x2="56" y2="57" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#bca8ff"/>
+      <stop offset="1" stop-color="#6952c7"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="18" fill="#11141c" stroke="url(#accent)" stroke-width="2.5"/>
+  <path d="M13 14.5h31.5l-7.8 7.8H21v5.1h12.5l-7 7H21v5.1h16.8l7.8 7.8H13z" fill="url(#accent)"/>
+  <path d="M35.5 27.2h9.8v-7.1L56 31.9 45.3 43.7v-7.1h-9.8l6.9-4.7z" fill="url(#glow)" stroke="#13141d" stroke-linejoin="round" stroke-width="1.2"/>
+  <path d="m48.7 10.7 1.8 4.1 4.1 1.8-4.1 1.8-1.8 4.1-1.8-4.1-4.1-1.8 4.1-1.8z" fill="#fff"/>
+</svg>

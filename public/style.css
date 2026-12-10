@@ -99,3 +99,16 @@ footer{padding:38px clamp(22px,8vw,125px);display:flex;align-items:center;justif
 @media(max-width:900px){.hero-game-float{transform:scale(.92)}.valorant-float{left:2%}.roblox-float{right:1%}.hero-sticker{left:1%;bottom:4%}}
 @media(max-width:560px){.hero{min-height:initial}.hero-art{height:290px;margin:0 -9px}.art-card{width:194px;height:236px;padding:19px}.card-back b{margin-top:125px;font-size:21px}.card-front strong{font-size:40px}.valorant-float{top:9%;left:-6px}.roblox-float{right:-5px;bottom:12%}.hero-game-float{gap:6px;padding:7px 8px}.float-game-logo{width:34px;height:29px}.hero-game-float b{font-size:8px}.hero-game-float small{font-size:7px}.hero-game-float i{width:20px;height:20px}.hero-sticker{bottom:0;left:0;padding:8px 10px;font-size:9px}.helper-widget{right:13px;bottom:13px}.helper-launcher{gap:7px;padding:5px 12px 5px 6px}.helper-launcher-face{width:39px;height:39px}.helper-launcher-label{font-size:11px}.helper-popover{width:min(316px,calc(100vw - 26px))}}
 @media(prefers-reduced-motion:reduce){.orb-one,.card-front,.card-back,.hero-game-float,.helper-launcher{animation:none!important}}
+
+/* EXTRA-TOPUP's own badge and wordmark */
+.brand{gap:11px;letter-spacing:.15px}
+.brand-mark-image{display:block;flex:none;width:48px;height:48px;filter:drop-shadow(0 8px 16px #d4f46a28);transition:transform .22s ease,filter .22s ease}
+.brand:hover .brand-mark-image{transform:rotate(-5deg) scale(1.06);filter:drop-shadow(0 10px 22px #a88cff55)}
+.brand-copy{display:block;font-size:19px;font-weight:800;line-height:1.1;white-space:nowrap;letter-spacing:.1px}
+.brand-copy .accent{color:var(--lime)}
+.brand-copy small{margin-top:4px;font-size:8px;letter-spacing:2.2px;color:#99a1b4;font-weight:500}
+.hero-brand-mark{width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 6px 18px #d4f46a30)}
+.card-front{border-color:#d4f46a52;background:linear-gradient(155deg,rgba(37,46,50,.97),rgba(22,19,39,.98) 68%)}
+.card-front .art-line{background:linear-gradient(90deg,var(--lime),#a78bfa 56%,transparent)}
+.hero .eyebrow{color:#e0efaa}.brand-copy{color:#f7f8fb}
+@media(max-width:560px){.brand{gap:8px}.brand-mark-image{width:38px;height:38px}.brand-copy{font-size:14px}.brand-copy small{font-size:6.5px;letter-spacing:1.8px;margin-top:3px}.hero-brand-mark{width:39px;height:39px}}
