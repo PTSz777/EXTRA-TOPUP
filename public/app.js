@@ -1,20 +1,123 @@
-let allProducts=[],activeGame="ทั้งหมด",adminToken="";
-const $=id=>document.getElementById(id);
-const icons={"Free Fire":"🔥","Mobile Legends":"⚔️","PUBG Mobile":"🎯","RoV":"🛡️","Genshin Impact":"✨"};
-async function api(url,opts={}){const r=await fetch(url,{...opts,headers:{"Content-Type":"application/json",...(opts.headers||{}),...(adminToken?{Authorization:"Bearer "+adminToken}:{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||"เกิดข้อผิดพลาด");return d}
-async function init(){try{allProducts=await api("/api/products");renderFilters();renderProducts()}catch(e){$("products").innerHTML='<p class="loading">โหลดสินค้าไม่สำเร็จ กรุณารีเฟรช</p>'}}
-function renderFilters(){const games=["ทั้งหมด",...new Set(allProducts.map(p=>p.game))];$("gamesFilter").innerHTML=games.map(g=>`<button class="filter ${g===activeGame?"active":""}" onclick="setGame('${g.replaceAll("'","\\'")}')">${g}</button>`).join("")}
-function setGame(g){activeGame=g;renderFilters();renderProducts()}
-function renderProducts(){const q=($("search")?.value||"").toLowerCase();const list=allProducts.filter(p=>(activeGame==="ทั้งหมด"||p.game===activeGame)&&(p.game+" "+p.name).toLowerCase().includes(q));$("products").innerHTML=list.length?list.map(p=>`<article class="product"><div class="symbol">${icons[p.game]||"🎮"}</div><span class="game">${p.game}</span><h3>${p.name}</h3><div class="price-row"><span class="price">฿${Number(p.price).toLocaleString("th-TH")}</span><button class="buy" onclick="buy('${p.id}')">เลือกแพ็กเกจ</button></div></article>`).join(""):'<p class="loading">ไม่พบแพ็กเกจที่ค้นหา</p>'}
-function show(html){$("modalBody").innerHTML=html;$("modal").classList.remove("hidden")}
-function closeModal(){$("modal").classList.add("hidden")}
-function buy(id){const p=allProducts.find(x=>x.id===id);if(!p)return;show(`<div class="eyebrow">${p.game}</div><h2>ยืนยันแพ็กเกจ</h2><div class="result"><b>${p.name}</b><strong style="float:right">฿${p.price}</strong></div><form onsubmit="createOrder(event,'${p.id}')"><label class="field">Player ID *<input id="playerId" required minlength="3" placeholder="กรอก Player ID"></label><label class="field">Server / Zone ID (ถ้ามี)<input id="serverId" placeholder="กรอก Server ID"></label><label class="field">เบอร์ติดต่อหรืออีเมล (ไม่บังคับ)<input id="contact" placeholder="สำหรับติดต่อเรื่องคำสั่งซื้อ"></label><button class="wide">สร้างคำสั่งซื้อ</button></form><div class="notice">ตรวจสอบ Player ID และ Server ให้ถูกต้องก่อนส่งคำสั่งซื้อ</div>`)}
-async function createOrder(e,id){e.preventDefault();try{const d=await api("/api/orders",{method:"POST",body:JSON.stringify({productId:id,playerId:$("playerId").value,serverId:$("serverId").value,contact:$("contact").value})});const o=d.order;show(`<div class="eyebrow">ORDER CREATED</div><h2>สร้างคำสั่งซื้อแล้ว</h2><p>บันทึกเลขออเดอร์นี้ไว้เพื่อตรวจสอบสถานะ</p><div class="result"><small>เลขคำสั่งซื้อ</small><h2>${o.id}</h2><b>${o.game} · ${o.productName}</b><p>ยอดชำระ ฿${o.price}</p><p>Player ID: ${o.playerId} ${o.serverId?" / Server: "+o.serverId:""}</p><b>สถานะ: ${o.status}</b></div><div class="notice">ระบบรับชำระเงินจริงยังไม่ได้เชื่อมต่อ กรุณาติดต่อผู้ดูแลร้านเพื่อยืนยันช่องทางชำระเงิน ห้ามโอนจนกว่าจะได้รับข้อมูลชำระเงินจากร้าน</div><button class="wide" onclick="closeModal()">ปิด</button>`)}catch(err){alert(err.message)}}
-function openTrack(){show(`<h2>ตรวจสอบคำสั่งซื้อ</h2><p>กรอกเลขออเดอร์ของคุณ</p><form onsubmit="track(event)"><label class="field">เลขคำสั่งซื้อ<input id="trackId" required placeholder="เช่น ET12345678ABCD"></label><button class="wide">ตรวจสอบสถานะ</button></form><div id="trackResult"></div>`)}
-async function track(e){e.preventDefault();try{const o=await api("/api/orders/"+encodeURIComponent($("trackId").value.trim()));$("trackResult").innerHTML=`<div class="result"><b>${o.id}</b><p>${o.game} · ${o.productName}</p><h3>สถานะ: ${o.status}</h3><p>ยอดชำระ ฿${o.price}</p></div>`}catch(err){$("trackResult").innerHTML=`<p>${err.message}</p>`}}
-function openAdmin(){show(`<h2>Admin Login</h2><p>เข้าสู่ระบบจัดการร้านค้า</p><form onsubmit="adminLogin(event)"><label class="field">Username<input id="adminUser" required value="admin"></label><label class="field">Password<input id="adminPass" type="password" required></label><button class="wide">เข้าสู่ระบบ</button></form>`)}
-async function adminLogin(e){e.preventDefault();try{const d=await api("/api/admin/login",{method:"POST",body:JSON.stringify({username:$("adminUser").value,password:$("adminPass").value})});adminToken=d.token;adminPanel()}catch(err){alert(err.message)}}
-async function adminPanel(){try{const [orders,products]=await Promise.all([api("/api/admin/orders"),api("/api/admin/products")]);show(`<div class="eyebrow">CONTROL CENTER</div><h2>จัดการร้านค้า</h2><p>คำสั่งซื้อ ${orders.length} รายการ · สินค้า ${products.length} รายการ</p><h3>คำสั่งซื้อล่าสุด</h3><div class="orderlist">${orders.length?orders.map(o=>`<div class="orderitem"><b>${o.id}</b> · ${o.game}<br>${o.productName} · ฿${o.price}<select onchange="setStatus('${o.id}',this.value)">${["รอชำระเงิน","รอตรวจสอบ","ชำระเงินแล้ว","กำลังเติมเกม","สำเร็จ","ยกเลิก","คืนเงิน"].map(s=>`<option ${o.status===s?"selected":""}>${s}</option>`).join("")}</select><small>${o.playerId}</small></div>`).join(""):"ยังไม่มีคำสั่งซื้อ"}</div><h3>เพิ่มสินค้า</h3><form onsubmit="addProduct(event)"><label class="field">ชื่อเกม<input id="newGame" required placeholder="เช่น Free Fire"></label><label class="field">ชื่อแพ็กเกจ<input id="newName" required placeholder="เช่น 520 Diamonds"></label><label class="field">ราคา (บาท)<input id="newPrice" type="number" min="1" required></label><button class="wide">เพิ่มสินค้า</button></form><div class="notice">การเปลี่ยนสถานะเป็น “สำเร็จ” เป็นการแก้ไขโดยผู้ดูแลเท่านั้น ต้องตรวจสอบการชำระเงินและการเติมจากผู้ให้บริการจริงก่อน</div><button class="wide" onclick="adminToken='';closeModal()">ออกจากระบบ</button>`)}catch(e){alert(e.message)}}
-async function setStatus(id,status){try{await api("/api/admin/orders/"+id,{method:"PATCH",body:JSON.stringify({status})});alert("อัปเดตสถานะแล้ว")}catch(e){alert(e.message)}}
-async function addProduct(e){e.preventDefault();try{await api("/api/admin/products",{method:"POST",body:JSON.stringify({game:$("newGame").value,name:$("newName").value,price:Number($("newPrice").value)})});allProducts=await api("/api/products");renderFilters();renderProducts();adminPanel()}catch(err){alert(err.message)}}
-$("modal").addEventListener("click",e=>{if(e.target===$("modal"))closeModal()});init();
+const $ = id => document.getElementById(id);
+let products = [];
+let activeFilter = "all";
+let adminToken = "";
+
+async function api(url, options = {}) {
+  const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
+  if (adminToken) headers.Authorization = `Bearer ${adminToken}`;
+  const response = await fetch(url, { ...options, headers });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || "เกิดข้อผิดพลาด กรุณาลองใหม่");
+  return data;
+}
+function money(value) { return new Intl.NumberFormat("th-TH").format(value); }
+function showModal(html) { $("modalContent").innerHTML = html; $("modal").classList.remove("hidden"); }
+function closeModal() { $("modal").classList.add("hidden"); }
+function iconFor(game) {
+  return ({ "Free Fire":"🔥", "Mobile Legends":"⚔", "PUBG Mobile":"🎯", "RoV":"🛡", "Genshin Impact":"✦", "Honor of Kings":"👑" })[game] || "✦";
+}
+function renderProducts() {
+  const query = $("search").value.trim().toLowerCase();
+  const filtered = products.filter(p => (activeFilter === "all" || p.game === activeFilter) &&
+    `${p.game} ${p.name}`.toLowerCase().includes(query));
+  $("products").innerHTML = filtered.length ? filtered.map(p => `
+    <article class="product-card">
+      <div class="game-icon">${iconFor(p.game)}</div>
+      <div class="game-name">${escapeHtml(p.game)}</div>
+      <h3>${escapeHtml(p.name)}</h3>
+      <div class="product-bottom"><div class="price">฿${money(p.price)} <small>/ แพ็กเกจ</small></div>
+      <button class="buy-button" data-buy="${escapeHtml(p.id)}">เลือก</button></div>
+    </article>`).join("") : `<div class="empty">ไม่พบแพ็กเกจที่ค้นหา</div>`;
+  document.querySelectorAll("[data-buy]").forEach(button => button.addEventListener("click", () => openOrder(button.dataset.buy)));
+}
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[c]);
+}
+async function loadProducts() {
+  try { products = await api("/api/products"); renderProducts(); }
+  catch (error) { $("products").innerHTML = `<div class="empty">${escapeHtml(error.message)}</div>`; }
+}
+function openOrder(id) {
+  const p = products.find(item => item.id === id);
+  if (!p) return;
+  showModal(`<h2>สร้างรายการสั่งซื้อ</h2><p>${escapeHtml(p.game)} · ${escapeHtml(p.name)} · <b>฿${money(p.price)}</b></p>
+    <form id="orderForm">
+      <label for="playerId">Player ID *</label><input id="playerId" required minlength="3" maxlength="60" placeholder="กรอก Player ID">
+      <label for="serverId">Server ID (ถ้ามี)</label><input id="serverId" maxlength="40" placeholder="กรอก Server ID">
+      <label for="contact">ช่องทางติดต่อ (ไม่บังคับ)</label><input id="contact" maxlength="100" placeholder="LINE หรือเบอร์ติดต่อ">
+      <button class="primary-button" type="submit">ยืนยันสร้างรายการ</button>
+    </form>
+    <div class="notice">รายการนี้เป็นรายการทดสอบ ยังไม่มีการรับชำระเงินจริงหรือเติมเกมอัตโนมัติ กรุณาอย่าโอนเงิน</div>`);
+  $("orderForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = event.submitter; button.disabled = true; button.textContent = "กำลังสร้าง...";
+    try {
+      const data = await api("/api/orders", { method:"POST", body:JSON.stringify({
+        productId:id, playerId:$("playerId").value, serverId:$("serverId").value, contact:$("contact").value
+      })});
+      showModal(`<h2>สร้างรายการสำเร็จ</h2><p>หมายเลขคำสั่งซื้อของคุณ</p><div class="order-code">${escapeHtml(data.order.id)}</div>
+        <p>เกม: ${escapeHtml(data.order.game)}<br>แพ็กเกจ: ${escapeHtml(data.order.productName)}<br>ยอดตัวอย่าง: ฿${money(data.order.price)}</p>
+        <div class="notice">สถานะ: ${escapeHtml(data.order.status)} · ยังไม่ใช่การชำระเงิน กรุณาเก็บหมายเลขนี้ไว้ตรวจสอบ</div>
+        <button class="primary-button" id="doneButton">ปิดหน้าต่าง</button>`);
+      $("doneButton").addEventListener("click", closeModal);
+    } catch (error) { alert(error.message); button.disabled = false; button.textContent = "ยืนยันสร้างรายการ"; }
+  });
+}
+function openTrack() {
+  showModal(`<h2>ตรวจสอบคำสั่งซื้อ</h2><form id="trackForm"><label for="orderId">หมายเลขคำสั่งซื้อ</label><input id="orderId" required placeholder="ET-YYYYMMDD-XXXXXX"><button class="primary-button">ตรวจสอบสถานะ</button></form><div id="trackResult"></div>`);
+  $("trackForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    $("trackResult").textContent = "กำลังค้นหา...";
+    try {
+      const o = await api("/api/orders/" + encodeURIComponent($("orderId").value));
+      $("trackResult").innerHTML = `<div class="notice">สถานะ: ${escapeHtml(o.status)}<br>เกม: ${escapeHtml(o.game)}<br>แพ็กเกจ: ${escapeHtml(o.productName)}<br>ยอด: ฿${money(o.price)}</div>`;
+    } catch (error) { $("trackResult").textContent = error.message; }
+  });
+}
+function openAdmin() {
+  showModal(`<h2>เข้าสู่ระบบผู้ดูแล</h2><form id="loginForm"><label for="adminUser">Username</label><input id="adminUser" required autocomplete="username" placeholder="ชื่อผู้ใช้"><label for="adminPass">Password</label><input id="adminPass" type="password" required autocomplete="current-password" placeholder="รหัสผ่าน"><button class="primary-button">เข้าสู่ระบบ</button></form><p>ตั้งค่า ADMIN_USERNAME และ ADMIN_PASSWORD ใน Railway → Variables ก่อนใช้งาน</p>`);
+  $("loginForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    try {
+      const result = await api("/api/admin/login", { method:"POST", body:JSON.stringify({ username:$("adminUser").value, password:$("adminPass").value }) });
+      adminToken = result.token; await showAdmin();
+    } catch (error) { alert(error.message); }
+  });
+}
+async function showAdmin() {
+  try {
+    const [summary, orders] = await Promise.all([api("/api/admin/summary"), api("/api/admin/orders")]);
+    showModal(`<h2>Admin Dashboard</h2><div class="admin-stats">
+      <div class="stat"><b>${summary.totalOrders}</b><span>คำสั่งซื้อทั้งหมด</span></div>
+      <div class="stat"><b>${summary.pendingOrders}</b><span>รอตรวจสอบ</span></div>
+      <div class="stat"><b>${summary.completedOrders}</b><span>เติมสำเร็จ</span></div>
+      <div class="stat"><b>฿${money(summary.totalRevenue)}</b><span>ยอดที่ทำเครื่องหมายว่าชำระแล้ว</span></div>
+    </div>
+    <table class="admin-table"><thead><tr><th>รายการ</th><th>สินค้า / ผู้เล่น</th><th>สถานะ</th></tr></thead><tbody>
+    ${orders.slice(0,50).map(o=>`<tr><td>${escapeHtml(o.id)}<br>฿${money(o.price)}</td><td>${escapeHtml(o.game)}<br>${escapeHtml(o.playerId)}</td><td><select data-status="${escapeHtml(o.id)}">
+      ${["รอตรวจสอบการชำระเงิน","กำลังดำเนินการ","เติมสำเร็จ","ยกเลิก"].map(s=>`<option ${o.status===s?"selected":""}>${s}</option>`).join("")}
+    </select></td></tr>`).join("")}
+    </tbody></table><button class="primary-button" id="refreshAdmin">รีเฟรชข้อมูล</button><button class="primary-button" id="logoutAdmin" style="background:#34384a">ออกจากระบบ</button>`);
+    document.querySelectorAll("[data-status]").forEach(select => select.addEventListener("change", async () => {
+      try { await api("/api/admin/orders/"+encodeURIComponent(select.dataset.status), { method:"PATCH", body:JSON.stringify({status:select.value}) }); alert("อัปเดตสถานะแล้ว"); }
+      catch (error) { alert(error.message); }
+    }));
+    $("refreshAdmin").addEventListener("click", showAdmin);
+    $("logoutAdmin").addEventListener("click", async () => { try { await api("/api/admin/logout",{method:"POST"}); } catch {} adminToken=""; closeModal(); });
+  } catch (error) { adminToken=""; showModal(`<h2>ไม่สามารถเปิด Admin</h2><p>${escapeHtml(error.message)}</p>`); }
+}
+
+$("search").addEventListener("input", renderProducts);
+$("filters").addEventListener("click", event => {
+  const button = event.target.closest("[data-filter]");
+  if (!button) return;
+  activeFilter = button.dataset.filter;
+  document.querySelectorAll(".filter").forEach(item => item.classList.toggle("active", item === button));
+  renderProducts();
+});
+$("trackOpen").addEventListener("click", openTrack);
+$("adminOpen").addEventListener("click", openAdmin);
+$("modalClose").addEventListener("click", closeModal);
+$("modal").addEventListener("click", event => { if (event.target === $("modal")) closeModal(); });
+loadProducts();

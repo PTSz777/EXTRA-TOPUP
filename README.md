@@ -1,30 +1,45 @@
-# EXTRA-TOPUP
+# EXTRA-TOPUP v2 — Premium starter
 
-เว็บร้านเติมเกมภาษาไทยแบบ Full-stack starter มีหน้าร้าน, รายการแพ็กเกจ, สร้างออเดอร์, เช็กสถานะ และหน้าแอดมิน
+เว็บร้านเติมเกมต้นแบบ Node.js + Express พร้อมหน้าแสดงแพ็กเกจ, ค้นหา/กรองเกม, สร้างคำสั่งซื้อทดสอบ, ตรวจสอบสถานะ และหน้า Admin
 
-## วิธีเปิดใช้งาน
-1. ติดตั้ง Node.js 18 หรือใหม่กว่า
-2. แตกไฟล์ ZIP แล้วเปิด Terminal ในโฟลเดอร์โปรเจกต์
-3. รัน `npm install`
-4. คัดลอก `.env.example` เป็น `.env`
-5. เปลี่ยน `ADMIN_PASSWORD` และ `SESSION_SECRET` เป็นค่าที่เดายาก
-6. รัน `npm start`
-7. เปิด `http://localhost:3000`
+## โครงสร้างไฟล์
+- `server.js` — Express API และ server
+- `package.json` — dependencies และคำสั่ง start
+- `.env.example` — ตัวอย่าง environment variables
+- `.gitignore` — ป้องกันอัปโหลดไฟล์ลับ
+- `public/index.html` — หน้าเว็บไซต์
+- `public/style.css` — ดีไซน์ Premium Dark
+- `public/app.js` — การทำงานฝั่งหน้าเว็บ
 
-ค่าเริ่มต้นสำหรับทดสอบ: username `admin`, password `change-this-password` (ต้องเปลี่ยนก่อนนำขึ้นออนไลน์)
+## Deploy บน Railway
+1. อัปโหลดไฟล์ใน ZIP ไปแทนที่ไฟล์เดิมใน GitHub โดยคงโครงสร้างเดิม
+2. Commit changes ที่ branch `main`
+3. Railway จะ Deploy ใหม่เมื่อเปิด Auto Deploy
+4. ใน Railway → Variables ตั้งค่า:
+   - `ADMIN_USERNAME` = ชื่อผู้ดูแลที่ต้องการ
+   - `ADMIN_PASSWORD` = รหัสผ่านที่ยาวและไม่ซ้ำกับที่อื่น
+   - `SESSION_SECRET` = สุ่มข้อความยาวอย่างน้อย 32 ตัวอักษร
+   - `STORE_NAME` = `EXTRA-TOPUP`
+5. ใน Railway → Settings → Networking ตรวจสอบ Public Domain ให้ชี้ไปยังพอร์ตที่แอปใช้
 
-## สถานะการเชื่อมต่อเงินจริง
-โปรเจกต์นี้เป็นเว็บแอปที่รันได้และจัดการออเดอร์ได้ แต่ยัง **ไม่ใช่ระบบรับเงิน/เติมเกมเงินจริงแบบอัตโนมัติ** เพราะต้องใช้บัญชีและ API credentials จากผู้ให้บริการที่คุณเลือก:
-- Payment gateway ที่รองรับ PromptPay/QR และ webhook ตรวจสอบการชำระเงิน
-- ผู้ให้บริการเติมเกม/ตัวแทนจำหน่ายที่มี API อย่างเป็นทางการ
+## Port สำคัญ
+แอปฟังที่ `0.0.0.0` และใช้ `process.env.PORT` ที่ Railway กำหนดให้อัตโนมัติ หาก Railway Logs แสดง `listening on 0.0.0.0:8080` ให้ตั้ง Target Port ของ Public Networking เป็น `8080` (หรือค่าที่ Logs แสดง) ไม่ต้อง hardcode 3000 ใน production
 
-จุดเชื่อมต่อฝั่งเซิร์ฟเวอร์อยู่ใน `server.js`:
-- `GET /api/payment/qr/:id` เป็น placeholder ที่ปิดการสร้าง QR ปลอมไว้
-- `PATCH /api/admin/orders/:id` มี hook point หลังตรวจสอบการชำระเงินเพื่อเรียก supplier API
+## ทดสอบในเครื่อง
+ต้องติดตั้ง Node.js 20+
+```bash
+npm install
+cp .env.example .env
+# แก้ ADMIN_PASSWORD และ SESSION_SECRET ใน .env
+npm start
+```
+เปิด `http://localhost:3000`
 
-อย่าเปิดใช้เงินจริงจนกว่าจะเพิ่มการตรวจสอบลายเซ็น webhook, idempotency, การจัดการ secret, HTTPS, rate limiting, logging, backup และทดสอบ sandbox ครบถ้วน อย่าใช้สถานะ “ชำระเงินแล้ว/สำเร็จ” แทนการตรวจสอบจาก gateway หรือ supplier จริง
-
-## หมายเหตุ
-- ข้อมูลปัจจุบันเก็บใน `data.json` แบบไฟล์ เหมาะกับต้นแบบ/ร้านขนาดเล็กที่ทดลองในเครื่อง ไม่เหมาะกับ production ที่มีหลาย instance
-- ก่อน production ควรย้ายฐานข้อมูลไป PostgreSQL/MySQL, ใช้ session store, hash รหัสผ่าน, เพิ่ม CSRF/rate limit และระบบสำรองข้อมูล
-- รายการสินค้าเริ่มต้นและราคาเป็นข้อมูลตัวอย่าง แก้ไขได้จากโค้ดหรือเพิ่มผ่านหน้า Admin
+## ข้อจำกัดสำคัญก่อนเปิดขายจริง
+- รายการสินค้าและราคาใน seed เป็นข้อมูลตัวอย่าง ต้องตรวจสอบและแก้ให้ตรงกับผู้ให้บริการ
+- ระบบนี้ยังไม่รับชำระเงินจริง ไม่สร้าง QR รับเงิน และยังไม่เชื่อม API เติมเกมอัตโนมัติ
+- ห้ามเปลี่ยนสถานะเป็นเติมสำเร็จเพื่อยืนยันการชำระเงินจริงโดยไม่มีหลักฐาน
+- ข้อมูลเก็บใน `data.json` บน filesystem เพื่อให้เริ่มต้นง่าย เหมาะกับทดสอบเท่านั้น; Railway filesystem อาจไม่ถาวรเมื่อ redeploy/restart เว้นแต่ตั้ง Volume อย่างถูกต้อง ควรย้ายไป PostgreSQL ก่อนใช้งานจริง
+- Session ของ Admin เก็บในหน่วยความจำและจะหมดเมื่อ process restart; ควรใช้ persistent session store ก่อน production
+- ก่อนรับเงินจริง ต้องเชื่อม Payment Gateway ที่ตรวจสอบ webhook/signature ฝั่ง server ได้ และ API ผู้ให้บริการเติมเกมอย่างเป็นทางการ พร้อม idempotency, reconciliation, audit log และระบบคืนเงิน
+- เปลี่ยนรหัสผ่าน Admin เริ่มต้นทันที และเก็บ secrets ใน Railway Variables เท่านั้น
