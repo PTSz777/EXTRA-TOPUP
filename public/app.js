@@ -29,7 +29,7 @@ function closeModal() {
 function iconFor(game) {
   const logos={"Free Fire":"Freefirelogo.png","Mobile Legends":"MobileIsLegends.png","PUBG Mobile":"PUBG_Mobile_simple_logo_black.svg","RoV":"Arena_of_Valor_logo.png","Genshin Impact":"Genshin_Impact_wordmark.svg","Honor of Kings":"Honor_of_Kings_Wordmark_Logo.png","VALORANT":"Valorant_logo.svg","Honkai: Star Rail":"Honkai_Star_Rail_logo.png","Zenless Zone Zero":"Zenless_Zone_Zero_wordmark.svg","Wuthering Waves":"Wuthering_Waves_logo.svg","Roblox":"Roblox_Logo_2022.svg"};
   const fallback=({"Free Fire":"🔥","Mobile Legends":"⚔","PUBG Mobile":"🎯","RoV":"🛡","Genshin Impact":"✦","Honor of Kings":"👑","VALORANT":"⚡","Honkai: Star Rail":"🚂","Zenless Zone Zero":"🎭","Wuthering Waves":"🌊","Roblox":"◈"})[game]||"✦";
-  return logos[game] ? '<img src="https://commons.wikimedia.org/wiki/Special:FilePath/'+logos[game]+'?width=420" alt="'+escapeHtml(game)+' logo" loading="lazy" decoding="async" onerror="this.onerror=null;this.outerHTML=\\''+fallback+'\\'">' : fallback;
+  return logos[game] ? '<img src="https://commons.wikimedia.org/wiki/Special:FilePath/'+logos[game]+'?width=420" alt="'+escapeHtml(game)+' logo" loading="lazy" decoding="async" onerror="this.onerror=null;this.outerHTML=\'✦\'">' : fallback;
 }
 function renderFilters() {
   const games = [...new Set(products.map(product => product.game))].sort((a, b) => a.localeCompare(b));
