@@ -65,3 +65,9 @@ footer{padding:38px clamp(22px,8vw,125px);display:flex;align-items:center;justif
 .game-icon{background:linear-gradient(135deg,#3b3b2b,#292342);border-color:#d4f46a33}
 .filter:focus-visible,.buy-button:focus-visible,.copy-button:focus-visible{outline-color:var(--lime)}
 @media(max-width:560px){.buy-button{padding:7px 8px;font-size:10px}}
+
+
+/* Product game logos */
+.game-icon{width:100%;height:62px;display:flex;align-items:center;justify-content:center;padding:8px 12px;margin-bottom:12px;border-radius:12px;background:#f5f6fa;border-color:rgba(255,255,255,.18);color:#282838}
+.game-icon img{display:block;max-width:100%;max-height:100%;object-fit:contain}
+.game-icon-fallback{font-size:25px}
