@@ -27,7 +27,7 @@ function closeModal() {
   if (modalReturnFocus?.isConnected) modalReturnFocus.focus();
 }
 function iconFor(game) {
-  const logos={"Free Fire":"Freefirelogo.png","Mobile Legends":"Mobile_Legends_Logo.webp","PUBG Mobile":"PUBG_Mobile_simple_logo_black.svg","RoV":"Arena_of_Valor_logo.png","Genshin Impact":"Genshin_Impact_wordmark.svg","Honor of Kings":"Honor_of_Kings_Wordmark_Logo.png"}; return logos[game] ? '<img src="https://commons.wikimedia.org/wiki/Special:FilePath/'+logos[game]+'?width=420" alt="'+escapeHtml(game)+' logo" loading="lazy" decoding="async">' : ({"Free Fire":"🔥","Mobile Legends":"⚔","PUBG Mobile":"🎯","RoV":"🛡","Genshin Impact":"✦","Honor of Kings":"👑"})[game] || "✦";
+  const logos={"Free Fire":"Freefirelogo.png","Mobile Legends":"MobileIsLegends.png","PUBG Mobile":"PUBG_Mobile_simple_logo_black.svg","RoV":"Arena_of_Valor_logo.png","Genshin Impact":"Genshin_Impact_wordmark.svg","Honor of Kings":"Honor_of_Kings_Wordmark_Logo.png"}; return logos[game] ? '<img src="https://commons.wikimedia.org/wiki/Special:FilePath/'+logos[game]+'?width=420" alt="'+escapeHtml(game)+' logo" loading="lazy" decoding="async">' : ({"Free Fire":"🔥","Mobile Legends":"⚔","PUBG Mobile":"🎯","RoV":"🛡","Genshin Impact":"✦","Honor of Kings":"👑"})[game] || "✦";
 }
 function renderProducts() {
   const query = $("search").value.trim().toLowerCase();
