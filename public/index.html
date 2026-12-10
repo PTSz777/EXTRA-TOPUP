@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <div class="announcement"><span class="announcement-mark">✦</span> เลือกแพ็กเกจเกมโปรดได้ในไม่กี่ขั้นตอน <span class="announcement-note">เวอร์ชันทดสอบ</span></div>
+  <div class="announcement"><span class="announcement-mark">✦</span> เลือกแพ็กเกจเกมโปรดได้ในไม่กี่ขั้นตอน <span class="announcement-note">PromptPay · รอตรวจสอบยอด</span></div>
   <header class="site-header">
     <a class="brand" href="#top" aria-label="EXTRA-TOPUP หน้าแรก"><span class="brand-mark">E</span><span>EXTRA<span class="accent">-TOPUP</span><small>GAME TOP-UP STORE</small></span></a>
     <nav aria-label="เมนูหลัก"><a href="#games">เลือกเกม</a><a href="#steps">วิธีสั่งซื้อ</a><button class="nav-button" id="trackOpen">ติดตามคำสั่งซื้อ</button><button class="admin-link" id="adminOpen">ผู้ดูแล</button></nav>
@@ -39,16 +39,16 @@
 
     <section class="section" id="games">
       <div class="section-heading"><div><div class="eyebrow">CHOOSE YOUR GAME</div><h2>เลือกแพ็กเกจที่ใช่</h2><p>ค้นหาชื่อเกมหรือแพ็กเกจ หรือเลือกเกมจากหมวดด้านล่าง</p></div><div class="search-wrap"><span aria-hidden="true">⌕</span><input id="search" aria-label="ค้นหาเกมหรือแพ็กเกจ" placeholder="ค้นหาเกมหรือแพ็กเกจ..." autocomplete="off"><button class="search-clear hidden" id="searchClear" type="button" aria-label="ล้างคำค้นหา">×</button></div></div>
-      <div class="filters" id="filters" role="group" aria-label="กรองตามเกม"><button class="filter active" data-filter="all" aria-pressed="true">ทุกเกม</button><button class="filter" data-filter="Free Fire" aria-pressed="false">Free Fire</button><button class="filter" data-filter="Mobile Legends" aria-pressed="false">Mobile Legends</button><button class="filter" data-filter="PUBG Mobile" aria-pressed="false">PUBG Mobile</button><button class="filter" data-filter="RoV" aria-pressed="false">RoV</button><button class="filter" data-filter="Genshin Impact" aria-pressed="false">Genshin Impact</button><button class="filter" data-filter="Honor of Kings" aria-pressed="false">Honor of Kings</button></div>
+      <div class="filters" id="filters" role="group" aria-label="กรองตามเกม"><button class="filter active" data-filter="all" aria-pressed="true">ทุกเกม</button></div>
       <div class="catalog-status"><span id="resultCount" aria-live="polite">กำลังโหลดแพ็กเกจ...</span><span>เลือกแพ็กเกจเพื่อเริ่มสั่งซื้อ</span></div>
       <div class="product-grid" id="products" aria-live="polite"><div class="loading">กำลังโหลดแพ็กเกจ...</div></div>
-      <p class="catalog-note"><span aria-hidden="true">ⓘ</span> ราคาและแพ็กเกจเป็นข้อมูลตัวอย่าง เว็บไซต์นี้ยังไม่รับชำระเงินจริงหรือเติมเกมอัตโนมัติ</p>
+      <p class="catalog-note"><span aria-hidden="true">ⓘ</span> ราคาอ้างอิงจากแพ็กเกจตลาดและอาจเปลี่ยนได้ · หลังแนบสลิปแอดมินจะตรวจยอดและดำเนินการเติมเกม</p>
     </section>
 
     <section class="steps-section" id="steps"><div class="eyebrow">HOW IT WORKS</div><h2>สั่งซื้อได้ใน 3 ขั้นตอน</h2><p class="steps-intro">ใช้เวลาไม่นาน และตรวจสอบรายละเอียดก่อนยืนยันได้ทุกครั้ง</p><div class="steps-grid"><article><span>01</span><h3>เลือกเกมและแพ็กเกจ</h3><p>ใช้ตัวกรองหรือช่องค้นหาเพื่อหาแพ็กเกจที่ต้องการ</p></article><article><span>02</span><h3>กรอกข้อมูลผู้เล่น</h3><p>ตรวจสอบ Player ID และ Server ID ให้ถูกต้องก่อนส่ง</p></article><article><span>03</span><h3>เก็บเลขคำสั่งซื้อ</h3><p>คัดลอกเลขไว้ แล้วใช้ติดตามสถานะได้ทุกเมื่อ</p></article></div></section>
   </main>
 
-  <footer><a class="brand" href="#"><span class="brand-mark">E</span><span>EXTRA<span class="accent">-TOPUP</span><small>GAME TOP-UP STORE</small></span></a><p>© 2026 EXTRA-TOPUP. All rights reserved.</p><small class="footer-warning">เว็บไซต์เวอร์ชันทดสอบ: ยังไม่เชื่อมระบบรับชำระเงินจริงหรือ API เติมเกมอัตโนมัติ</small></footer>
+  <footer><a class="brand" href="#"><span class="brand-mark">E</span><span>EXTRA<span class="accent">-TOPUP</span><small>GAME TOP-UP STORE</small></span></a><p>© 2026 EXTRA-TOPUP. All rights reserved.</p><small class="footer-warning">ชำระผ่าน QR PromptPay · ระบบยืนยันยอดและเติมเกมโดยแอดมิน</small></footer>
 
   <div class="modal hidden" id="modal"><div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><button class="modal-close" id="modalClose" aria-label="ปิดหน้าต่าง">×</button><div id="modalContent"></div></div></div>
   <script src="/app.js" defer></script>

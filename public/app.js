@@ -27,9 +27,16 @@ function closeModal() {
   if (modalReturnFocus?.isConnected) modalReturnFocus.focus();
 }
 function iconFor(game) {
-  const logos={"Free Fire":"Freefirelogo.png","Mobile Legends":"MobileIsLegends.png","PUBG Mobile":"PUBG_Mobile_simple_logo_black.svg","RoV":"Arena_of_Valor_logo.png","Genshin Impact":"Genshin_Impact_wordmark.svg","Honor of Kings":"Honor_of_Kings_Wordmark_Logo.png"}; return logos[game] ? '<img src="https://commons.wikimedia.org/wiki/Special:FilePath/'+logos[game]+'?width=420" alt="'+escapeHtml(game)+' logo" loading="lazy" decoding="async">' : ({"Free Fire":"🔥","Mobile Legends":"⚔","PUBG Mobile":"🎯","RoV":"🛡","Genshin Impact":"✦","Honor of Kings":"👑"})[game] || "✦";
+  const logos={"Free Fire":"Freefirelogo.png","Mobile Legends":"MobileIsLegends.png","PUBG Mobile":"PUBG_Mobile_simple_logo_black.svg","RoV":"Arena_of_Valor_logo.png","Genshin Impact":"Genshin_Impact_wordmark.svg","Honor of Kings":"Honor_of_Kings_Wordmark_Logo.png","VALORANT":"VALORANT_logo.svg","Honkai: Star Rail":"Honkai_Star_Rail_logo.svg","Zenless Zone Zero":"Zenless_Zone_Zero_logo.svg","Wuthering Waves":"Wuthering_Waves_logo.svg"}; return logos[game] ? '<img src="https://commons.wikimedia.org/wiki/Special:FilePath/'+logos[game]+'?width=420" alt="'+escapeHtml(game)+' logo" loading="lazy" decoding="async">' : ({"Free Fire":"🔥","Mobile Legends":"⚔","PUBG Mobile":"🎯","RoV":"🛡","Genshin Impact":"✦","Honor of Kings":"👑"})[game] || "✦";
+}
+function renderFilters() {
+  const games = [...new Set(products.map(product => product.game))].sort((a, b) => a.localeCompare(b));
+  $("filters").innerHTML = '<button class="filter active" data-filter="all" aria-pressed="true">ทุกเกม</button>' +
+    games.map(game => `<button class="filter" data-filter="${escapeHtml(game)}" aria-pressed="false">${escapeHtml(game)}</button>`).join("");
+  if (activeFilter !== "all" && !games.includes(activeFilter)) activeFilter = "all";
 }
 function renderProducts() {
+  renderFilters();
   const query = $("search").value.trim().toLowerCase();
   const filtered = products.filter(p => (activeFilter === "all" || p.game === activeFilter) &&
     `${p.game} ${p.name}`.toLowerCase().includes(query));
@@ -78,7 +85,7 @@ function openOrder(id) {
       <div id="orderError" class="inline-error hidden" role="alert"></div>
       <button class="primary-button" type="submit"><span>สร้างเลขคำสั่งซื้อ</span><span aria-hidden="true">→</span></button>
     </form>
-    <div class="notice">โหมดทดสอบ · ยังไม่มีการรับชำระเงินจริงหรือเติมเกมอัตโนมัติ</div>`);
+    <div class="notice">ชำระผ่าน PromptPay ได้ · การยืนยันยอดและเติมเกมดำเนินการโดยแอดมิน</div>`);
   $("orderForm").addEventListener("submit", async event => {
     event.preventDefault();
     const button = event.submitter; button.disabled = true; button.innerHTML = "กำลังสร้างรายการ...";
@@ -89,8 +96,33 @@ function openOrder(id) {
       showModal(`<div class="success-mark" aria-hidden="true">✓</div><div class="dialog-eyebrow">ORDER CREATED</div><h2>สร้างรายการแล้ว</h2><p>เก็บเลขนี้ไว้ใช้ติดตามสถานะคำสั่งซื้อ</p>
         <div class="order-code-wrap"><span class="order-code">${escapeHtml(data.order.id)}</span><button class="copy-button" id="copyOrder" type="button">คัดลอกเลข</button></div>
         <div class="order-details"><span>${escapeHtml(data.order.game)} · ${escapeHtml(data.order.productName)}</span><b>฿${money(data.order.price)}</b></div>
-        <div class="notice">โหมดทดสอบ · รายการนี้ยังไม่ใช่การชำระเงิน</div>
+        <section class="payment-panel">
+          <h3>ชำระผ่าน PromptPay</h3><p>สแกน QR แล้วชำระตามยอดคำสั่งซื้อ</p>
+          <img class="payment-qr" src="/payment-qr.jpg" alt="QR PromptPay สำหรับชำระเงิน">
+          <div class="payment-amount">ยอดชำระ <b>฿${money(data.order.price)}</b></div>
+          <label class="receipt-upload" for="receiptFile">แนบสลิป (JPG, PNG, WebP ไม่เกิน 5 MB)</label>
+          <input id="receiptFile" type="file" accept="image/jpeg,image/png,image/webp">
+          <div id="receiptMessage" class="receipt-message" role="status">หลังแนบสลิป แอดมินจะตรวจสอบยอดก่อนยืนยัน</div>
+        </section>
         <div class="success-actions"><button class="primary-button" id="trackThisOrder" type="button">ติดตามคำสั่งซื้อนี้</button><button class="text-button" id="doneButton" type="button">ปิด</button></div>`);
+      $("receiptFile").addEventListener("change", async event => {
+        const file = event.target.files?.[0];
+        if (!file) return;
+        if (file.size > 5 * 1024 * 1024) { $("receiptMessage").textContent = "ไฟล์ต้องมีขนาดไม่เกิน 5 MB"; event.target.value = ""; return; }
+        $("receiptMessage").textContent = "กำลังอัปโหลดสลิป...";
+        event.target.disabled = true;
+        try {
+          const form = new FormData(); form.append("receipt", file);
+          const response = await fetch("/api/orders/" + encodeURIComponent(data.order.id) + "/receipt", { method:"POST", body:form });
+          const result = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(result.error || "อัปโหลดสลิปไม่สำเร็จ");
+          $("receiptMessage").textContent = result.message;
+          $("receiptMessage").classList.add("receipt-pending");
+        } catch (error) {
+          $("receiptMessage").textContent = error.message;
+          event.target.disabled = false;
+        }
+      });
       $("copyOrder").addEventListener("click", async () => {
         try {
           await navigator.clipboard.writeText(data.order.id);
@@ -114,7 +146,7 @@ function openTrack(orderId = "") {
     $("trackResult").textContent = "กำลังค้นหา...";
     try {
       const o = await api("/api/orders/" + encodeURIComponent($("orderId").value));
-      $("trackResult").innerHTML = `<div class="tracking-result"><span class="status-label">สถานะปัจจุบัน</span><b class="status-value">${escapeHtml(o.status)}</b><div class="tracking-detail"><span>${escapeHtml(o.game)} · ${escapeHtml(o.productName)}</span><b>฿${money(o.price)}</b></div></div>`;
+      $("trackResult").innerHTML = `<div class="tracking-result"><span class="status-label">สถานะปัจจุบัน</span><b class="status-value">${escapeHtml(o.status)}</b><div class="tracking-detail"><span>${escapeHtml(o.game)} · ${escapeHtml(o.productName)}</span><b>฿${money(o.price)}</b></div><div class="tracking-payment"><span>การชำระเงิน:</span><b>${escapeHtml(o.paymentStatus)}</b><span>${o.receiptUploaded ? "แนบสลิปแล้ว · รอตรวจสอบ" : "ยังไม่มีสลิปแนบ"}</span></div></div>`;
     } catch (error) { $("trackResult").innerHTML = `<div class="inline-error" role="alert">${escapeHtml(error.message)}<br><span>ตรวจสอบเลขอีกครั้ง แล้วลองใหม่ได้เลย</span></div>`; }
   });
 }
@@ -137,11 +169,26 @@ async function showAdmin() {
       <div class="stat"><b>${summary.completedOrders}</b><span>เติมสำเร็จ</span></div>
       <div class="stat"><b>฿${money(summary.totalRevenue)}</b><span>ยอดที่ทำเครื่องหมายว่าชำระแล้ว</span></div>
     </div>
-    <table class="admin-table"><thead><tr><th>รายการ</th><th>สินค้า / ผู้เล่น</th><th>สถานะ</th></tr></thead><tbody>
+    <table class="admin-table"><thead><tr><th>รายการ</th><th>สินค้า / ผู้เล่น</th><th>ชำระเงิน / สถานะ</th></tr></thead><tbody>
     ${orders.slice(0,50).map(o=>`<tr><td>${escapeHtml(o.id)}<br>฿${money(o.price)}</td><td>${escapeHtml(o.game)}<br>${escapeHtml(o.playerId)}</td><td><select data-status="${escapeHtml(o.id)}">
-      ${["รอตรวจสอบการชำระเงิน","กำลังดำเนินการ","เติมสำเร็จ","ยกเลิก"].map(s=>`<option ${o.status===s?"selected":""}>${s}</option>`).join("")}
-    </select></td></tr>`).join("")}
+      ${o.receiptUploaded ? `<button type="button" class="receipt-view" data-receipt="${escapeHtml(o.id)}">ดูสลิป</button>` : `<span class="no-receipt">ยังไม่มีสลิป</span>`}
+      <select data-payment="${escapeHtml(o.id)}">${["ยังไม่ชำระ","ชำระแล้ว"].map(s=>`<option ${o.paymentStatus===s?"selected":""}>${s}</option>`).join("")}</select>
+      <select data-status="${escapeHtml(o.id)}">${["รอตรวจสอบการชำระเงิน","กำลังดำเนินการ","เติมสำเร็จ","ยกเลิก"].map(s=>`<option ${o.status===s?"selected":""}>${s}</option>`).join("")}</select>
+    </td></tr>`).join("")}
     </tbody></table><button class="primary-button" id="refreshAdmin">รีเฟรชข้อมูล</button><button class="primary-button" id="logoutAdmin" style="background:#34384a">ออกจากระบบ</button>`);
+    document.querySelectorAll("[data-receipt]").forEach(button => button.addEventListener("click", async () => {
+      try {
+        const response = await fetch("/api/admin/orders/" + encodeURIComponent(button.dataset.receipt) + "/receipt", { headers:{ Authorization:"Bearer " + adminToken } });
+        if (!response.ok) { const result = await response.json().catch(() => ({})); throw new Error(result.error || "เปิดสลิปไม่สำเร็จ"); }
+        const url = URL.createObjectURL(await response.blob());
+        showModal(`<h2>สลิปการชำระเงิน</h2><img class="admin-receipt-image" src="${url}" alt="สลิปที่ลูกค้าแนบ"><button id="closeReceipt" class="primary-button">กลับรายการ</button>`);
+        $("closeReceipt").addEventListener("click", () => { URL.revokeObjectURL(url); showAdmin(); });
+      } catch (error) { alert(error.message); }
+    }));
+    document.querySelectorAll("[data-payment]").forEach(select => select.addEventListener("change", async () => {
+      try { await api("/api/admin/orders/"+encodeURIComponent(select.dataset.payment), { method:"PATCH", body:JSON.stringify({paymentStatus:select.value}) }); alert("อัปเดตการชำระเงินแล้ว"); }
+      catch (error) { alert(error.message); showAdmin(); }
+    }));
     document.querySelectorAll("[data-status]").forEach(select => select.addEventListener("change", async () => {
       try { await api("/api/admin/orders/"+encodeURIComponent(select.dataset.status), { method:"PATCH", body:JSON.stringify({status:select.value}) }); alert("อัปเดตสถานะแล้ว"); }
       catch (error) { alert(error.message); }
