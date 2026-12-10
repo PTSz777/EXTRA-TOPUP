@@ -60,8 +60,9 @@ function renderFeaturedGames(games) {
 }
 function renderFilters() {
   const games = [...new Set(products.map(product => product.game))].sort((a, b) => a.localeCompare(b));
-  $("filters").innerHTML = '<button class="filter active" data-filter="all" aria-pressed="true">ทุกเกม</button>' +
-    games.map(game => `<button class="filter" data-filter="${escapeHtml(game)}" aria-pressed="false">${escapeHtml(game)}</button>`).join("");
+  const allSelected=activeFilter==="all";
+  $("filters").innerHTML = `<button class="filter${allSelected?" active":""}" data-filter="all" aria-pressed="${allSelected}">ทุกเกม</button>` +
+    games.map(game => { const selected=activeFilter===game; return `<button class="filter${selected?" active":""}" data-filter="${escapeHtml(game)}" aria-pressed="${selected}">${escapeHtml(game)}</button>`; }).join("");
   if (activeFilter !== "all" && !games.includes(activeFilter)) activeFilter = "all";
 }
 function renderProducts() {
