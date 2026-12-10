@@ -84,7 +84,7 @@ function openOrder(id) {
     <form id="orderForm">
 ${isGiftCard ? `<p class="form-hint">บัตร Roblox เป็นรหัสดิจิทัล แอดมินจะส่งรหัสให้หลังตรวจสอบยอดชำระ</p><label for="contact">LINE ID หรืออีเมลสำหรับรับรหัส <span class="required-mark">จำเป็น</span></label><input id="contact" required minlength="5" maxlength="100" placeholder="กรอกช่องทางติดต่อ" autocomplete="email">` : `      <label for="playerId">Player ID <span class="required-mark">จำเป็น</span></label><input id="playerId" required minlength="3" maxlength="60" placeholder="กรอก Player ID" autocomplete="off">
       <label for="serverId">Server ID <span class="optional-mark">ถ้ามี</span></label><input id="serverId" maxlength="40" placeholder="กรอก Server ID" autocomplete="off">
-      <label for="contact">ช่องทางติดต่อ <span class="optional-mark">ไม่บังคับ</span></label><input id="contact" maxlength="100" placeholder="LINE หรือเบอร์ติดต่อ" autocomplete="off">``}
+      <label for="contact">ช่องทางติดต่อ <span class="optional-mark">ไม่บังคับ</span></label><input id="contact" maxlength="100" placeholder="LINE หรือเบอร์ติดต่อ" autocomplete="off">`}
       <div id="orderError" class="inline-error hidden" role="alert"></div>
       <button class="primary-button" type="submit"><span>สร้างเลขคำสั่งซื้อ</span><span aria-hidden="true">→</span></button>
     </form>
