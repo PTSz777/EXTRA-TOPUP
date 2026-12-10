@@ -65,7 +65,7 @@ function openOrder(id) {
   });
 }
 function openTrack() {
-  showModal(`<h2>ตรวจสอบคำสั่งซื้อ</h2><form id="trackForm"><label for="orderId">หมายเลขคำสั่งซื้อ</label><input id="orderId" required placeholder="ET-YYYYMMDD-XXXXXX"><button class="primary-button">ตรวจสอบสถานะ</button></form><div id="trackResult"></div>`);
+  showModal(`<h2>ตรวจสอบคำสั่งซื้อ</h2><form id="trackForm"><label for="orderId">หมายเลขคำสั่งซื้อ</label><input id="orderId" required placeholder="ET-YYYYMMDD-XXXXXXXXXX"><button class="primary-button">ตรวจสอบสถานะ</button></form><div id="trackResult"></div>`);
   $("trackForm").addEventListener("submit", async event => {
     event.preventDefault();
     $("trackResult").textContent = "กำลังค้นหา...";
@@ -94,14 +94,20 @@ async function showAdmin() {
       <div class="stat"><b>${summary.completedOrders}</b><span>เติมสำเร็จ</span></div>
       <div class="stat"><b>฿${money(summary.totalRevenue)}</b><span>ยอดที่ทำเครื่องหมายว่าชำระแล้ว</span></div>
     </div>
-    <table class="admin-table"><thead><tr><th>รายการ</th><th>สินค้า / ผู้เล่น</th><th>สถานะ</th></tr></thead><tbody>
-    ${orders.slice(0,50).map(o=>`<tr><td>${escapeHtml(o.id)}<br>฿${money(o.price)}</td><td>${escapeHtml(o.game)}<br>${escapeHtml(o.playerId)}</td><td><select data-status="${escapeHtml(o.id)}">
+    <table class="admin-table"><thead><tr><th>รายการ</th><th>สินค้า / ผู้เล่น</th><th>การชำระเงิน</th><th>สถานะ</th></tr></thead><tbody>
+    ${orders.slice(0,50).map(o=>`<tr><td>${escapeHtml(o.id)}<br>฿${money(o.price)}</td><td>${escapeHtml(o.game)}<br>${escapeHtml(o.playerId)}</td><td><select data-payment="${escapeHtml(o.id)}">
+      ${["ยังไม่ชำระ","ชำระแล้ว"].map(s=>`<option ${o.paymentStatus===s?"selected":""}>${s}</option>`).join("")}
+    </select></td><td><select data-status="${escapeHtml(o.id)}">
       ${["รอตรวจสอบการชำระเงิน","กำลังดำเนินการ","เติมสำเร็จ","ยกเลิก"].map(s=>`<option ${o.status===s?"selected":""}>${s}</option>`).join("")}
     </select></td></tr>`).join("")}
     </tbody></table><button class="primary-button" id="refreshAdmin">รีเฟรชข้อมูล</button><button class="primary-button" id="logoutAdmin" style="background:#34384a">ออกจากระบบ</button>`);
     document.querySelectorAll("[data-status]").forEach(select => select.addEventListener("change", async () => {
-      try { await api("/api/admin/orders/"+encodeURIComponent(select.dataset.status), { method:"PATCH", body:JSON.stringify({status:select.value}) }); alert("อัปเดตสถานะแล้ว"); }
-      catch (error) { alert(error.message); }
+      try { await api("/api/admin/orders/"+encodeURIComponent(select.dataset.status), { method:"PATCH", body:JSON.stringify({status:select.value}) }); alert("อัปเดตสถานะแล้ว"); await showAdmin(); }
+      catch (error) { alert(error.message); await showAdmin(); }
+    }));
+    document.querySelectorAll("[data-payment]").forEach(select => select.addEventListener("change", async () => {
+      try { await api("/api/admin/orders/"+encodeURIComponent(select.dataset.payment), { method:"PATCH", body:JSON.stringify({paymentStatus:select.value}) }); alert("อัปเดตการชำระเงินแล้ว"); await showAdmin(); }
+      catch (error) { alert(error.message); await showAdmin(); }
     }));
     $("refreshAdmin").addEventListener("click", showAdmin);
     $("logoutAdmin").addEventListener("click", async () => { try { await api("/api/admin/logout",{method:"POST"}); } catch {} adminToken=""; closeModal(); });

@@ -67,7 +67,12 @@ function clean(value, max = 100) {
 }
 function newOrderId() {
   return "ET-" + new Date().toISOString().slice(0, 10).replace(/-/g, "") + "-" +
-    crypto.randomBytes(3).toString("hex").toUpperCase();
+    crypto.randomBytes(5).toString("hex").toUpperCase();
+}
+function safeEqual(a, b) {
+  const ha = crypto.createHash("sha256").update(String(a)).digest();
+  const hb = crypto.createHash("sha256").update(String(b)).digest();
+  return crypto.timingSafeEqual(ha, hb);
 }
 function requireAdmin(req, res, next) {
   const token = clean(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
@@ -133,7 +138,9 @@ app.post("/api/admin/login", loginLimiter, (req, res) => {
   if (!adminPassword || adminPassword.startsWith("CHANGE_THIS")) {
     return res.status(503).json({ error: "แอดมินยังไม่ได้ตั้งรหัสผ่านใน Railway Variables" });
   }
-  if (username !== adminUser || password !== adminPassword) {
+  const userOk = safeEqual(username, adminUser);
+  const passOk = safeEqual(password, adminPassword);
+  if (!userOk || !passOk) {
     return res.status(401).json({ error: "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง" });
   }
   const token = crypto.randomBytes(32).toString("hex");
@@ -162,11 +169,25 @@ app.get("/api/admin/orders", requireAdmin, (req, res) => res.json(db.orders));
 app.patch("/api/admin/orders/:id", requireAdmin, (req, res) => {
   const order = db.orders.find(o => o.id === clean(req.params.id, 80).toUpperCase());
   if (!order) return res.status(404).json({ error: "ไม่พบคำสั่งซื้อ" });
-  const allowed = ["รอตรวจสอบการชำระเงิน", "กำลังดำเนินการ", "เติมสำเร็จ", "ยกเลิก"];
-  const status = clean(req.body.status, 40);
-  if (!allowed.includes(status)) return res.status(400).json({ error: "สถานะไม่ถูกต้อง" });
+
+  const allowedStatus = ["รอตรวจสอบการชำระเงิน", "กำลังดำเนินการ", "เติมสำเร็จ", "ยกเลิก"];
+  const allowedPayment = ["ยังไม่ชำระ", "ชำระแล้ว"];
+  const finalStatus = ["เติมสำเร็จ", "ยกเลิก"];
+  const status = req.body.status === undefined ? order.status : clean(req.body.status, 40);
+  const paymentStatus = req.body.paymentStatus === undefined ? order.paymentStatus : clean(req.body.paymentStatus, 40);
+
+  if (!allowedStatus.includes(status)) return res.status(400).json({ error: "สถานะไม่ถูกต้อง" });
+  if (!allowedPayment.includes(paymentStatus)) return res.status(400).json({ error: "สถานะการชำระเงินไม่ถูกต้อง" });
+  if (finalStatus.includes(order.status) && (status !== order.status || paymentStatus !== order.paymentStatus)) {
+    return res.status(409).json({ error: "คำสั่งซื้อนี้ปิดแล้ว แก้ไขไม่ได้" });
+  }
+  if ((status === "เติมสำเร็จ" || status === "กำลังดำเนินการ") && paymentStatus !== "ชำระแล้ว") {
+    return res.status(409).json({ error: "ต้องยืนยันว่าชำระเงินแล้วก่อน จึงจะเปลี่ยนเป็นสถานะนี้ได้" });
+  }
+
   order.status = status;
-  if (status === "เติมสำเร็จ") order.paymentStatus = "ชำระแล้ว";
+  order.paymentStatus = paymentStatus;
+  order.updatedAt = new Date().toISOString();
   saveDb();
   res.json(order);
 });

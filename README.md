@@ -32,7 +32,7 @@
 ```bash
 npm install
 cp .env.example .env
-# แก้ ADMIN_PASSWORD และ SESSION_SECRET ใน .env
+# แก้ ADMIN_PASSWORD ใน .env
 npm start
 ```
 เปิด `http://localhost:3000`
@@ -42,6 +42,7 @@ npm start
 - ระบบนี้ยังไม่รับชำระเงินจริง ไม่สร้าง QR รับเงิน และยังไม่เชื่อม API เติมเกมอัตโนมัติ
 - ห้ามเปลี่ยนสถานะเป็นเติมสำเร็จเพื่อยืนยันการชำระเงินจริงโดยไม่มีหลักฐาน
 - ข้อมูลเก็บใน `data.json` บน filesystem เพื่อให้เริ่มต้นง่าย เหมาะกับทดสอบเท่านั้น; Railway filesystem อาจไม่ถาวรเมื่อ redeploy/restart เว้นแต่ตั้ง Volume อย่างถูกต้อง ควรย้ายไป PostgreSQL ก่อนใช้งานจริง
+- Admin ต้องกด "ชำระแล้ว" แยกจากสถานะออเดอร์ และจะเปลี่ยนเป็น "กำลังดำเนินการ/เติมสำเร็จ" ไม่ได้ถ้ายังไม่ชำระ; ออเดอร์ที่ปิดแล้ว (เติมสำเร็จ/ยกเลิก) แก้ไม่ได้
 - Session ของ Admin เก็บในหน่วยความจำและจะหมดเมื่อ process restart; ควรใช้ persistent session store ก่อน production
 - ก่อนรับเงินจริง ต้องเชื่อม Payment Gateway ที่ตรวจสอบ webhook/signature ฝั่ง server ได้ และ API ผู้ให้บริการเติมเกมอย่างเป็นทางการ พร้อม idempotency, reconciliation, audit log และระบบคืนเงิน
 - เปลี่ยนรหัสผ่าน Admin เริ่มต้นทันที และเก็บ secrets ใน Railway Variables เท่านั้น
