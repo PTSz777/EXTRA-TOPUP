@@ -2,6 +2,7 @@ const $ = id => document.getElementById(id);
 let products = [];
 let activeFilter = "all";
 let adminToken = "";
+let modalReturnFocus = null;
 
 async function api(url, options = {}) {
   const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
@@ -12,8 +13,19 @@ async function api(url, options = {}) {
   return data;
 }
 function money(value) { return new Intl.NumberFormat("th-TH").format(value); }
-function showModal(html) { $("modalContent").innerHTML = html; $("modal").classList.remove("hidden"); }
-function closeModal() { $("modal").classList.add("hidden"); }
+function showModal(html) {
+  if ($("modal").classList.contains("hidden")) modalReturnFocus = document.activeElement;
+  $("modalContent").innerHTML = html;
+  const title = $("modalContent").querySelector("h2");
+  if (title) title.id = "dialogTitle";
+  $("modal").classList.remove("hidden");
+  const firstControl = $("modalContent").querySelector("input, button, select");
+  (firstControl || $("modalClose")).focus();
+}
+function closeModal() {
+  $("modal").classList.add("hidden");
+  if (modalReturnFocus?.isConnected) modalReturnFocus.focus();
+}
 function iconFor(game) {
   return ({ "Free Fire":"🔥", "Mobile Legends":"⚔", "PUBG Mobile":"🎯", "RoV":"🛡", "Genshin Impact":"✦", "Honor of Kings":"👑" })[game] || "✦";
 }
@@ -21,58 +33,89 @@ function renderProducts() {
   const query = $("search").value.trim().toLowerCase();
   const filtered = products.filter(p => (activeFilter === "all" || p.game === activeFilter) &&
     `${p.game} ${p.name}`.toLowerCase().includes(query));
+  $("resultCount").textContent = `พบ ${filtered.length} แพ็กเกจ`;
+  $("searchClear").classList.toggle("hidden", !query);
   $("products").innerHTML = filtered.length ? filtered.map(p => `
     <article class="product-card">
       <div class="game-icon">${iconFor(p.game)}</div>
       <div class="game-name">${escapeHtml(p.game)}</div>
       <h3>${escapeHtml(p.name)}</h3>
       <div class="product-bottom"><div class="price">฿${money(p.price)} <small>/ แพ็กเกจ</small></div>
-      <button class="buy-button" data-buy="${escapeHtml(p.id)}">เลือก</button></div>
-    </article>`).join("") : `<div class="empty">ไม่พบแพ็กเกจที่ค้นหา</div>`;
+      <button class="buy-button" data-buy="${escapeHtml(p.id)}" aria-label="เลือกแพ็กเกจ ${escapeHtml(p.game)} ${escapeHtml(p.name)}">เลือกแพ็กเกจ <span aria-hidden="true">→</span></button></div>
+    </article>`).join("") : `<div class="empty"><b>ยังไม่พบแพ็กเกจนี้</b><span>ลองเปลี่ยนคำค้นหาหรือเลือกดูทุกเกม</span><button class="text-button" id="clearFilters" type="button">ล้างตัวกรอง</button></div>`;
   document.querySelectorAll("[data-buy]").forEach(button => button.addEventListener("click", () => openOrder(button.dataset.buy)));
+  $("clearFilters")?.addEventListener("click", () => {
+    activeFilter = "all";
+    $("search").value = "";
+    document.querySelectorAll(".filter").forEach(item => {
+      const selected = item.dataset.filter === "all";
+      item.classList.toggle("active", selected);
+      item.setAttribute("aria-pressed", String(selected));
+    });
+    renderProducts();
+  });
 }
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[c]);
 }
 async function loadProducts() {
   try { products = await api("/api/products"); renderProducts(); }
-  catch (error) { $("products").innerHTML = `<div class="empty">${escapeHtml(error.message)}</div>`; }
+  catch (error) {
+    $("resultCount").textContent = "โหลดแพ็กเกจไม่สำเร็จ";
+    $("products").innerHTML = `<div class="empty"><b>โหลดแพ็กเกจไม่สำเร็จ</b><span>${escapeHtml(error.message)}</span><button class="text-button" id="retryProducts" type="button">ลองอีกครั้ง</button></div>`;
+    $("retryProducts").addEventListener("click", loadProducts);
+  }
 }
 function openOrder(id) {
   const p = products.find(item => item.id === id);
   if (!p) return;
-  showModal(`<h2>สร้างรายการสั่งซื้อ</h2><p>${escapeHtml(p.game)} · ${escapeHtml(p.name)} · <b>฿${money(p.price)}</b></p>
+  showModal(`<div class="dialog-eyebrow">ORDER DETAILS</div><h2>ตรวจสอบแพ็กเกจ</h2><div class="order-summary"><span>${escapeHtml(p.game)}</span><b>${escapeHtml(p.name)}</b><strong>฿${money(p.price)}</strong></div>
+    <p class="form-hint">กรอกข้อมูลผู้เล่นให้ตรงกับในเกม ระบบจะสร้างเลขคำสั่งซื้อสำหรับติดตามสถานะ</p>
     <form id="orderForm">
-      <label for="playerId">Player ID *</label><input id="playerId" required minlength="3" maxlength="60" placeholder="กรอก Player ID">
-      <label for="serverId">Server ID (ถ้ามี)</label><input id="serverId" maxlength="40" placeholder="กรอก Server ID">
-      <label for="contact">ช่องทางติดต่อ (ไม่บังคับ)</label><input id="contact" maxlength="100" placeholder="LINE หรือเบอร์ติดต่อ">
-      <button class="primary-button" type="submit">ยืนยันสร้างรายการ</button>
+      <label for="playerId">Player ID <span class="required-mark">จำเป็น</span></label><input id="playerId" required minlength="3" maxlength="60" placeholder="กรอก Player ID" autocomplete="off">
+      <label for="serverId">Server ID <span class="optional-mark">ถ้ามี</span></label><input id="serverId" maxlength="40" placeholder="กรอก Server ID" autocomplete="off">
+      <label for="contact">ช่องทางติดต่อ <span class="optional-mark">ไม่บังคับ</span></label><input id="contact" maxlength="100" placeholder="LINE หรือเบอร์ติดต่อ" autocomplete="off">
+      <div id="orderError" class="inline-error hidden" role="alert"></div>
+      <button class="primary-button" type="submit"><span>สร้างเลขคำสั่งซื้อ</span><span aria-hidden="true">→</span></button>
     </form>
-    <div class="notice">รายการนี้เป็นรายการทดสอบ ยังไม่มีการรับชำระเงินจริงหรือเติมเกมอัตโนมัติ กรุณาอย่าโอนเงิน</div>`);
+    <div class="notice">โหมดทดสอบ · ยังไม่มีการรับชำระเงินจริงหรือเติมเกมอัตโนมัติ</div>`);
   $("orderForm").addEventListener("submit", async event => {
     event.preventDefault();
-    const button = event.submitter; button.disabled = true; button.textContent = "กำลังสร้าง...";
+    const button = event.submitter; button.disabled = true; button.innerHTML = "กำลังสร้างรายการ...";
     try {
       const data = await api("/api/orders", { method:"POST", body:JSON.stringify({
         productId:id, playerId:$("playerId").value, serverId:$("serverId").value, contact:$("contact").value
       })});
-      showModal(`<h2>สร้างรายการสำเร็จ</h2><p>หมายเลขคำสั่งซื้อของคุณ</p><div class="order-code">${escapeHtml(data.order.id)}</div>
-        <p>เกม: ${escapeHtml(data.order.game)}<br>แพ็กเกจ: ${escapeHtml(data.order.productName)}<br>ยอดตัวอย่าง: ฿${money(data.order.price)}</p>
-        <div class="notice">สถานะ: ${escapeHtml(data.order.status)} · ยังไม่ใช่การชำระเงิน กรุณาเก็บหมายเลขนี้ไว้ตรวจสอบ</div>
-        <button class="primary-button" id="doneButton">ปิดหน้าต่าง</button>`);
+      showModal(`<div class="success-mark" aria-hidden="true">✓</div><div class="dialog-eyebrow">ORDER CREATED</div><h2>สร้างรายการแล้ว</h2><p>เก็บเลขนี้ไว้ใช้ติดตามสถานะคำสั่งซื้อ</p>
+        <div class="order-code-wrap"><span class="order-code">${escapeHtml(data.order.id)}</span><button class="copy-button" id="copyOrder" type="button">คัดลอกเลข</button></div>
+        <div class="order-details"><span>${escapeHtml(data.order.game)} · ${escapeHtml(data.order.productName)}</span><b>฿${money(data.order.price)}</b></div>
+        <div class="notice">โหมดทดสอบ · รายการนี้ยังไม่ใช่การชำระเงิน</div>
+        <div class="success-actions"><button class="primary-button" id="trackThisOrder" type="button">ติดตามคำสั่งซื้อนี้</button><button class="text-button" id="doneButton" type="button">ปิด</button></div>`);
+      $("copyOrder").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(data.order.id);
+          $("copyOrder").textContent = "คัดลอกแล้ว ✓";
+        } catch { $("copyOrder").textContent = data.order.id; }
+      });
+      $("trackThisOrder").addEventListener("click", () => openTrack(data.order.id));
       $("doneButton").addEventListener("click", closeModal);
-    } catch (error) { alert(error.message); button.disabled = false; button.textContent = "ยืนยันสร้างรายการ"; }
+    } catch (error) {
+      $("orderError").textContent = error.message;
+      $("orderError").classList.remove("hidden");
+      button.disabled = false;
+      button.innerHTML = "<span>สร้างเลขคำสั่งซื้อ</span><span aria-hidden=\"true\">→</span>";
+    }
   });
 }
-function openTrack() {
-  showModal(`<h2>ตรวจสอบคำสั่งซื้อ</h2><form id="trackForm"><label for="orderId">หมายเลขคำสั่งซื้อ</label><input id="orderId" required placeholder="ET-YYYYMMDD-XXXXXXXXXX"><button class="primary-button">ตรวจสอบสถานะ</button></form><div id="trackResult"></div>`);
+function openTrack(orderId = "") {
+  showModal(`<div class="dialog-eyebrow">ORDER TRACKING</div><h2>ติดตามคำสั่งซื้อ</h2><p class="form-hint">กรอกเลขคำสั่งซื้อที่ได้รับหลังสร้างรายการ</p><form id="trackForm"><label for="orderId">หมายเลขคำสั่งซื้อ</label><input id="orderId" required placeholder="ET-YYYYMMDD-XXXXXX" value="${escapeHtml(orderId)}" autocomplete="off"><button class="primary-button"><span>ตรวจสอบสถานะ</span><span aria-hidden="true">→</span></button></form><div id="trackResult" aria-live="polite"></div>`);
   $("trackForm").addEventListener("submit", async event => {
     event.preventDefault();
     $("trackResult").textContent = "กำลังค้นหา...";
     try {
       const o = await api("/api/orders/" + encodeURIComponent($("orderId").value));
-      $("trackResult").innerHTML = `<div class="notice">สถานะ: ${escapeHtml(o.status)}<br>เกม: ${escapeHtml(o.game)}<br>แพ็กเกจ: ${escapeHtml(o.productName)}<br>ยอด: ฿${money(o.price)}</div>`;
-    } catch (error) { $("trackResult").textContent = error.message; }
+      $("trackResult").innerHTML = `<div class="tracking-result"><span class="status-label">สถานะปัจจุบัน</span><b class="status-value">${escapeHtml(o.status)}</b><div class="tracking-detail"><span>${escapeHtml(o.game)} · ${escapeHtml(o.productName)}</span><b>฿${money(o.price)}</b></div></div>`;
+    } catch (error) { $("trackResult").innerHTML = `<div class="inline-error" role="alert">${escapeHtml(error.message)}<br><span>ตรวจสอบเลขอีกครั้ง แล้วลองใหม่ได้เลย</span></div>`; }
   });
 }
 function openAdmin() {
@@ -94,20 +137,14 @@ async function showAdmin() {
       <div class="stat"><b>${summary.completedOrders}</b><span>เติมสำเร็จ</span></div>
       <div class="stat"><b>฿${money(summary.totalRevenue)}</b><span>ยอดที่ทำเครื่องหมายว่าชำระแล้ว</span></div>
     </div>
-    <table class="admin-table"><thead><tr><th>รายการ</th><th>สินค้า / ผู้เล่น</th><th>การชำระเงิน</th><th>สถานะ</th></tr></thead><tbody>
-    ${orders.slice(0,50).map(o=>`<tr><td>${escapeHtml(o.id)}<br>฿${money(o.price)}</td><td>${escapeHtml(o.game)}<br>${escapeHtml(o.playerId)}</td><td><select data-payment="${escapeHtml(o.id)}">
-      ${["ยังไม่ชำระ","ชำระแล้ว"].map(s=>`<option ${o.paymentStatus===s?"selected":""}>${s}</option>`).join("")}
-    </select></td><td><select data-status="${escapeHtml(o.id)}">
+    <table class="admin-table"><thead><tr><th>รายการ</th><th>สินค้า / ผู้เล่น</th><th>สถานะ</th></tr></thead><tbody>
+    ${orders.slice(0,50).map(o=>`<tr><td>${escapeHtml(o.id)}<br>฿${money(o.price)}</td><td>${escapeHtml(o.game)}<br>${escapeHtml(o.playerId)}</td><td><select data-status="${escapeHtml(o.id)}">
       ${["รอตรวจสอบการชำระเงิน","กำลังดำเนินการ","เติมสำเร็จ","ยกเลิก"].map(s=>`<option ${o.status===s?"selected":""}>${s}</option>`).join("")}
     </select></td></tr>`).join("")}
     </tbody></table><button class="primary-button" id="refreshAdmin">รีเฟรชข้อมูล</button><button class="primary-button" id="logoutAdmin" style="background:#34384a">ออกจากระบบ</button>`);
     document.querySelectorAll("[data-status]").forEach(select => select.addEventListener("change", async () => {
-      try { await api("/api/admin/orders/"+encodeURIComponent(select.dataset.status), { method:"PATCH", body:JSON.stringify({status:select.value}) }); alert("อัปเดตสถานะแล้ว"); await showAdmin(); }
-      catch (error) { alert(error.message); await showAdmin(); }
-    }));
-    document.querySelectorAll("[data-payment]").forEach(select => select.addEventListener("change", async () => {
-      try { await api("/api/admin/orders/"+encodeURIComponent(select.dataset.payment), { method:"PATCH", body:JSON.stringify({paymentStatus:select.value}) }); alert("อัปเดตการชำระเงินแล้ว"); await showAdmin(); }
-      catch (error) { alert(error.message); await showAdmin(); }
+      try { await api("/api/admin/orders/"+encodeURIComponent(select.dataset.status), { method:"PATCH", body:JSON.stringify({status:select.value}) }); alert("อัปเดตสถานะแล้ว"); }
+      catch (error) { alert(error.message); }
     }));
     $("refreshAdmin").addEventListener("click", showAdmin);
     $("logoutAdmin").addEventListener("click", async () => { try { await api("/api/admin/logout",{method:"POST"}); } catch {} adminToken=""; closeModal(); });
@@ -115,15 +152,23 @@ async function showAdmin() {
 }
 
 $("search").addEventListener("input", renderProducts);
+$("searchClear").addEventListener("click", () => { $("search").value = ""; renderProducts(); $("search").focus(); });
 $("filters").addEventListener("click", event => {
   const button = event.target.closest("[data-filter]");
   if (!button) return;
   activeFilter = button.dataset.filter;
-  document.querySelectorAll(".filter").forEach(item => item.classList.toggle("active", item === button));
+  document.querySelectorAll(".filter").forEach(item => {
+    const selected = item === button;
+    item.classList.toggle("active", selected);
+    item.setAttribute("aria-pressed", String(selected));
+  });
   renderProducts();
 });
 $("trackOpen").addEventListener("click", openTrack);
 $("adminOpen").addEventListener("click", openAdmin);
 $("modalClose").addEventListener("click", closeModal);
 $("modal").addEventListener("click", event => { if (event.target === $("modal")) closeModal(); });
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && !$("modal").classList.contains("hidden")) closeModal();
+});
 loadProducts();
