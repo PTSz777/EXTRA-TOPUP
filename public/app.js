@@ -26,10 +26,37 @@ function closeModal() {
   $("modal").classList.add("hidden");
   if (modalReturnFocus?.isConnected) modalReturnFocus.focus();
 }
-function iconFor(game) {
-  const logos={"Free Fire":"Freefirelogo.png","Mobile Legends":"MobileIsLegends.png","PUBG Mobile":"PUBG_Mobile_simple_logo_black.svg","RoV":"Arena_of_Valor_logo.png","Genshin Impact":"Genshin_Impact_wordmark.svg","Honor of Kings":"Honor_of_Kings_Wordmark_Logo.png","VALORANT":"Valorant_logo.svg","Zenless Zone Zero":"Zenless_Zone_Zero_wordmark.svg","Wuthering Waves":"Wuthering_Waves_logo.svg","Roblox":"Roblox_Logo_2022.svg"};
-  const fallback=({"Free Fire":"🔥","Mobile Legends":"⚔","PUBG Mobile":"🎯","RoV":"🛡","Genshin Impact":"✦","Honor of Kings":"👑","VALORANT":"⚡","Honkai: Star Rail":"🚂","Zenless Zone Zero":"🎭","Wuthering Waves":"🌊","Roblox":"◈"})[game]||"✦";
-  return logos[game] ? `<img src="https://commons.wikimedia.org/wiki/Special:FilePath/${logos[game]}?width=420" alt="${escapeHtml(game)} logo" loading="lazy" decoding="async" onerror="this.onerror=null;this.outerHTML='${fallback}'">` : fallback;
+const gameArt={
+  "Free Fire":"https://prod.assets.earlygamecdn.com/images/Free-Fire-Codes_2025-11-20-093139_akqi.jpg?transform=Card+Publication+Webp",
+  "Genshin Impact":"https://backoffice.lepetitjournal.com/sites/default/files/2021-05/genshin-impact_1.jpg",
+  "Honkai: Star Rail":"https://image.api.playstation.com/vulcan/ap/rnd/202308/1103/dcc7704fa2c06188b722550d1d37476f1695762cf9b58537.jpg",
+  "Honor of Kings":"https://staticg.sportskeeda.com/editor/2024/02/34620-17067806974651-1920.jpg",
+  "Mobile Legends":"https://media.esports.gg/uploads/2022/11/mobile-legends-cover.jpg",
+  "PUBG Mobile":"https://media.pocketgamer.com/artwork/na-29411-1572390524/pubg-mobile-ios-artwork-key-art.jpg",
+  "Roblox":"https://prod.assets.earlygamecdn.com/images/RobloxActiveCodes_2023-04-03-130932_hzxi.jpg?transform=Article+Webp",
+  "RoV":"https://game-guide.fr/wp-content/uploads/2018/09/GC18-Arena-of-valor.jpg",
+  "VALORANT":"https://cdn.mos.cms.futurecdn.net/QotLyoh6LR4VT8KvE3tGze.jpg",
+  "Wuthering Waves":"https://static.actugaming.net/media/2022/06/wuthering-waves-key-art.jpg",
+  "Zenless Zone Zero":"https://s0.rbk.ru/v6_top_pics/media/img/9/46/347207102976469.jpeg"
+};
+const gameFallback={"Free Fire":"🔥","Mobile Legends":"⚔","PUBG Mobile":"🎯","RoV":"🛡","Genshin Impact":"✨","Honor of Kings":"👑","VALORANT":"⚡","Honkai: Star Rail":"🚂","Zenless Zone Zero":"🎭","Wuthering Waves":"🌊","Roblox":"◈"};
+function gameArtwork(game, compact=false) {
+  const fallback=gameFallback[game]||"✦";
+  const image=gameArt[game];
+  if (!image) return `<span class="game-art-fallback">${fallback}</span>`;
+  return `<img class="game-art-image${compact?" compact":""}" src="${image}" alt="${escapeHtml(game)} ภาพจากเกม" loading="lazy" decoding="async" onerror="this.onerror=null;this.classList.add('art-failed');this.closest('.game-art')?.classList.add('art-has-failed');this.replaceWith(Object.assign(document.createElement('span'),{className:'game-art-fallback',textContent:'${fallback}'}))">`;
+}
+function renderFeaturedGames(games) {
+  const featured=["VALORANT","Roblox","Genshin Impact","Free Fire"].filter(game=>games.includes(game));
+  const container=$("featuredGames");
+  if (!container) return;
+  container.innerHTML=featured.map((game,index)=>`<button class="featured-game" type="button" data-feature-game="${escapeHtml(game)}" style="--featured-order:${index}"><span class="featured-art game-art">${gameArtwork(game,true)}</span><span><b>${escapeHtml(game)}</b><small>ดูแพ็กเกจ →</small></span><i aria-hidden="true">✦</i></button>`).join("");
+  container.querySelectorAll("[data-feature-game]").forEach(button=>button.addEventListener("click",()=>{
+    activeFilter=button.dataset.featureGame;
+    $("search").value="";
+    renderProducts();
+    $("games").scrollIntoView({behavior:"smooth",block:"start"});
+  }));
 }
 function renderFilters() {
   const games = [...new Set(products.map(product => product.game))].sort((a, b) => a.localeCompare(b));
@@ -40,6 +67,7 @@ function renderFilters() {
 function renderProducts() {
   renderFilters();
   const gameTotal = new Set(products.map(product => product.game)).size;
+  renderFeaturedGames([...new Set(products.map(product => product.game))]);
   const packageStat = $("packageStat");
   const gameStat = $("gameStat");
   if (packageStat) packageStat.textContent = `${products.length}+ แพ็ก`;
@@ -51,7 +79,7 @@ function renderProducts() {
   $("searchClear").classList.toggle("hidden", !query);
   $("products").innerHTML = filtered.length ? filtered.map(p => `
     <article class="product-card">
-      <div class="game-icon">${iconFor(p.game)}</div>
+      <div class="game-icon game-art"><span class="game-art-shade"></span>${gameArtwork(p.game)}<span class="art-game-label">${escapeHtml(p.game)}</span><span class="art-sparkle" aria-hidden="true">✦</span></div>
       <div class="game-name">${escapeHtml(p.game)}</div>
       <h3>${escapeHtml(p.name)}</h3>
       <div class="product-bottom"><div class="price">฿${money(p.price)} <small>/ แพ็กเกจ</small></div>
@@ -250,4 +278,12 @@ if (helperLauncher) {
   $("helperSteps").addEventListener("click", () => toggleHelper(false));
   try { helperDismissed = sessionStorage.getItem("extra-helper-dismissed") === "1"; } catch {}
   if (!helperDismissed) window.setTimeout(() => toggleHelper(true), 2600);
+}
+
+const backTopWidget=$("backTop");
+if (backTopWidget) {
+  const updateBackTop=()=>backTopWidget.classList.toggle("is-visible",window.scrollY>520);
+  window.addEventListener("scroll",updateBackTop,{passive:true});
+  updateBackTop();
+  backTopWidget.addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
 }

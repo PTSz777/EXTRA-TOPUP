@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css?v=20261210d">
+  <link rel="stylesheet" href="/style.css?v=20261210e">
 </head>
 <body>
   <div class="announcement"><span class="announcement-mark">✦</span> เลือกแพ็กเกจเกมโปรดได้ในไม่กี่ขั้นตอน <span class="announcement-note">PromptPay · รอตรวจสอบยอด</span></div>
@@ -44,6 +44,10 @@
     <section class="section" id="games">
       <div class="section-heading"><div><div class="eyebrow">CHOOSE YOUR GAME</div><h2>เลือกแพ็กเกจที่ใช่</h2><p>ค้นหาชื่อเกมหรือแพ็กเกจ หรือเลือกเกมจากหมวดด้านล่าง</p></div><div class="search-wrap"><span aria-hidden="true">⌕</span><input id="search" aria-label="ค้นหาเกมหรือแพ็กเกจ" placeholder="ค้นหาเกมหรือแพ็กเกจ..." autocomplete="off"><button class="search-clear hidden" id="searchClear" type="button" aria-label="ล้างคำค้นหา">×</button></div></div>
       <div class="filters" id="filters" role="group" aria-label="กรองตามเกม"><button class="filter active" data-filter="all" aria-pressed="true">ทุกเกม</button></div>
+      <aside class="featured-games" aria-label="เกมแนะนำ">
+        <div class="featured-heading"><span class="featured-sparkle">✿</span><div><b>เลือกเกมไว ๆ</b><small>แตะการ์ดเพื่อดูแพ็กเกจของเกมนั้น</small></div><span class="featured-tail">เกมโปรดของคุณอยู่ตรงนี้ ✨</span></div>
+        <div class="featured-game-list" id="featuredGames"></div>
+      </aside>
       <div class="catalog-status"><span id="resultCount" aria-live="polite">กำลังโหลดแพ็กเกจ...</span><span>เลือกแพ็กเกจเพื่อเริ่มสั่งซื้อ</span></div>
       <div class="product-grid" id="products" aria-live="polite"><div class="loading">กำลังโหลดแพ็กเกจ...</div></div>
       <p class="catalog-note"><span aria-hidden="true">ⓘ</span> ราคาอ้างอิงจากแพ็กเกจตลาดและอาจเปลี่ยนได้ · หลังแนบสลิปแอดมินจะตรวจยอดและดำเนินการเติมเกม</p>
@@ -68,7 +72,14 @@
     </button>
   </aside>
 
+  <aside class="shop-status-widget" aria-label="สถานะร้าน">
+    <span class="status-mascot" aria-hidden="true">૮₍ ˶ᵔ ᵕ ᵔ˶ ₎ა</span>
+    <span><b>ร้านพร้อมรับออเดอร์</b><small>เลือกเกมแล้วไปลุยกันเลย!</small></span>
+    <span class="status-heart" aria-hidden="true">♥</span>
+  </aside>
+  <button class="back-top-widget" id="backTop" type="button" aria-label="กลับไปด้านบน"><span aria-hidden="true">↑</span><small>ขึ้นบน</small></button>
+
   <div class="modal hidden" id="modal"><div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><button class="modal-close" id="modalClose" aria-label="ปิดหน้าต่าง">×</button><div id="modalContent"></div></div></div>
-  <script src="/app.js?v=20261210d" defer></script>
+  <script src="/app.js?v=20261210e" defer></script>
 </body>
 </html>
