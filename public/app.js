@@ -39,6 +39,11 @@ function renderFilters() {
 }
 function renderProducts() {
   renderFilters();
+  const gameTotal = new Set(products.map(product => product.game)).size;
+  const packageStat = $("packageStat");
+  const gameStat = $("gameStat");
+  if (packageStat) packageStat.textContent = `${products.length}+ แพ็ก`;
+  if (gameStat) gameStat.textContent = `${gameTotal} เกม`;
   const query = $("search").value.trim().toLowerCase();
   const filtered = products.filter(p => (activeFilter === "all" || p.game === activeFilter) &&
     `${p.game} ${p.name}`.toLowerCase().includes(query));
@@ -222,3 +227,27 @@ document.addEventListener("keydown", event => {
   if (event.key === "Escape" && !$("modal").classList.contains("hidden")) closeModal();
 });
 loadProducts();
+
+const helperPopover = $("helperPopover");
+const helperLauncher = $("helperLauncher");
+let helperDismissed = false;
+function toggleHelper(open) {
+  if (!helperPopover || !helperLauncher) return;
+  helperPopover.classList.toggle("is-open", open);
+  helperPopover.setAttribute("aria-hidden", String(!open));
+  helperLauncher.setAttribute("aria-expanded", String(open));
+}
+function dismissHelper() {
+  helperDismissed = true;
+  toggleHelper(false);
+  try { sessionStorage.setItem("extra-helper-dismissed", "1"); } catch {}
+}
+if (helperLauncher) {
+  helperLauncher.addEventListener("click", () => toggleHelper(!helperPopover.classList.contains("is-open")));
+  $("helperDismiss").addEventListener("click", dismissHelper);
+  $("helperTrack").addEventListener("click", () => { toggleHelper(false); openTrack(); });
+  $("helperExplore").addEventListener("click", () => toggleHelper(false));
+  $("helperSteps").addEventListener("click", () => toggleHelper(false));
+  try { helperDismissed = sessionStorage.getItem("extra-helper-dismissed") === "1"; } catch {}
+  if (!helperDismissed) window.setTimeout(() => toggleHelper(true), 2600);
+}

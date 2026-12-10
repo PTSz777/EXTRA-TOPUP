@@ -23,15 +23,18 @@
       <div class="hero-copy">
         <div class="eyebrow"><span class="live-dot"></span> YOUR GAME. YOUR TOP-UP.</div>
         <h1>เติมเกมให้สุด<br><span>ในสไตล์ EXTRA</span></h1>
-        <p>เกมที่ใช่ แพ็กเกจที่ชอบ แล้วกรอก Player ID ได้ในไม่กี่ขั้นตอน เก็บเลขคำสั่งซื้อไว้เพื่อติดตามได้สะดวก</p>
+        <p>เลือกเกมที่ใช่ เทียบแพ็กเกจได้ในหน้าเดียว แล้วกรอกข้อมูลผู้เล่นทีละขั้นตอน พร้อมแนบสลิปและติดตามเลขคำสั่งซื้อได้สะดวก</p>
         <div class="hero-actions"><a class="primary-button" href="#games">ค้นหาแพ็กเกจ <span>↗</span></a><a class="text-button" href="#steps">ดูขั้นตอนสั่งซื้อ</a></div>
-        <div class="hero-meta"><span>✓ เลือกแพ็กเกจได้ง่าย</span><span>✓ รองรับมือถือ</span><span>✓ ติดตามคำสั่งซื้อได้</span></div>
+        <div class="hero-meta"><span>✦ <b id="packageStat">หลายแพ็กเกจ</b> ให้เลือก</span><span>✦ <b id="gameStat">หลายเกม</b> ในร้าน</span><span>✦ แนบสลิปและติดตามได้</span></div>
       </div>
       <div class="hero-art" aria-label="EXTRA TOPUP gaming graphic">
         <div class="orb orb-one"></div><div class="orb orb-two"></div>
         <div class="art-card card-back"><span>EXTRA</span><b>LEVEL UP</b></div>
         <div class="art-card card-front"><span class="art-symbol">✦</span><small>TOP-UP YOUR GAME</small><strong>PLAY<br><em>MORE.</em></strong><span class="art-line"></span><small>EXTRA-TOPUP / 2026</small></div>
         <div class="art-chip">EXTRA MODE <span>✦</span></div>
+        <div class="hero-game-float valorant-float"><span class="float-game-logo"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Valorant_logo.svg?width=240" alt="" loading="lazy"></span><span><b>VALORANT</b><small>เติม VP ได้หลายราคา</small></span><i>⚡</i></div>
+        <div class="hero-game-float roblox-float"><span class="float-game-logo"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Roblox_Logo_2022.svg?width=240" alt="" loading="lazy"></span><span><b>ROBLOX</b><small>บัตรของขวัญดิจิทัล</small></span><i>◈</i></div>
+        <div class="hero-sticker">เลือกเกม<br><b>แล้วลุยเลย!</b> <span>↗</span></div>
       </div>
     </section>
 
@@ -49,6 +52,20 @@
   </main>
 
   <footer><a class="brand" href="#"><span class="brand-mark">E</span><span>EXTRA<span class="accent">-TOPUP</span><small>GAME TOP-UP STORE</small></span></a><p>© 2026 EXTRA-TOPUP. All rights reserved.</p><small class="footer-warning">ชำระผ่าน QR PromptPay · ระบบยืนยันยอดและเติมเกมโดยแอดมิน</small></footer>
+
+  <aside class="helper-widget" id="helperWidget" aria-label="ผู้ช่วย EXTRA-TOPUP">
+    <section class="helper-popover" id="helperPopover" aria-label="เมนูผู้ช่วย" aria-hidden="true">
+      <button class="helper-dismiss" id="helperDismiss" type="button" aria-label="ปิดคำแนะนำ">×</button>
+      <div class="helper-popover-head"><span class="helper-avatar-mini" aria-hidden="true">✦</span><div><b>น้องเอ็กซ์ช่วยอยู่!</b><small>เลือกสิ่งที่อยากทำได้เลย</small></div></div>
+      <a class="helper-action" href="#games" id="helperExplore"><span>🎮</span><span><b>หาเกมและแพ็กเกจ</b><small>ดูตัวเลือกทั้งหมดในร้าน</small></span><i>→</i></a>
+      <a class="helper-action" href="#steps" id="helperSteps"><span>🧭</span><span><b>ดูวิธีสั่งซื้อ</b><small>มีขั้นตอนสั้น ๆ ให้ทำตาม</small></span><i>→</i></a>
+      <button class="helper-action" id="helperTrack" type="button"><span>📦</span><span><b>เช็กคำสั่งซื้อ</b><small>ใช้เลขที่ได้รับหลังสั่งซื้อ</small></span><i>→</i></button>
+      <p class="helper-footnote">สลิปทุกใบรอแอดมินตรวจสอบก่อนยืนยันยอดนะ</p>
+    </section>
+    <button class="helper-launcher" id="helperLauncher" type="button" aria-expanded="false" aria-controls="helperPopover" aria-label="เปิดผู้ช่วยร้าน">
+      <span class="helper-launcher-face" aria-hidden="true"><span class="face-eye left-eye"></span><span class="face-eye right-eye"></span><span class="face-smile"></span><i>✦</i></span><span class="helper-launcher-label">ถามน้องเอ็กซ์</span><span class="helper-notice-dot" aria-hidden="true"></span>
+    </button>
+  </aside>
 
   <div class="modal hidden" id="modal"><div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><button class="modal-close" id="modalClose" aria-label="ปิดหน้าต่าง">×</button><div id="modalContent"></div></div></div>
   <script src="/app.js" defer></script>
