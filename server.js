@@ -100,6 +100,10 @@ const seed = {
     { id: "ww-1980", game: "Wuthering Waves", name: "1,980 + 260 Lunites", price: 952, active: true },
     { id: "ww-3280", game: "Wuthering Waves", name: "3,280 + 600 Lunites", price: 1426, active: true },
     { id: "ww-6480", game: "Wuthering Waves", name: "6,480 + 1,600 Lunites", price: 2667, active: true },
+    { id: "roblox-100", game: "Roblox", name: "Digital Gift Card ฿100", price: 100, active: true, type: "gift-card" },
+    { id: "roblox-300", game: "Roblox", name: "Digital Gift Card ฿300", price: 300, active: true, type: "gift-card" },
+    { id: "roblox-500", game: "Roblox", name: "Digital Gift Card ฿500", price: 500, active: true, type: "gift-card" },
+    { id: "roblox-1000", game: "Roblox", name: "Digital Gift Card ฿1,000", price: 1000, active: true, type: "gift-card" },
   ],
   orders: []
 };
@@ -172,7 +176,10 @@ app.post("/api/orders", orderLimiter, (req, res) => {
   const contact = clean(req.body.contact, 100);
   const product = db.products.find(p => p.id === productId && p.active);
   if (!product) return res.status(400).json({ error: "ไม่พบแพ็กเกจที่เลือก" });
-  if (playerId.length < 3) return res.status(400).json({ error: "กรุณากรอก Player ID ให้ถูกต้อง" });
+  const isGiftCard = product.type === "gift-card";
+  if (isGiftCard ? contact.length < 5 : playerId.length < 3) {
+    return res.status(400).json({ error: isGiftCard ? "กรุณากรอก LINE ID หรืออีเมลสำหรับรับรหัส" : "กรุณากรอก Player ID ให้ถูกต้อง" });
+  }
 
   const order = {
     id: newOrderId(),
@@ -180,8 +187,8 @@ app.post("/api/orders", orderLimiter, (req, res) => {
     game: product.game,
     productName: product.name,
     price: Number(product.price),
-    playerId,
-    serverId,
+    playerId: isGiftCard ? "บัตรของขวัญ" : playerId,
+    serverId: isGiftCard ? "" : serverId,
     contact,
     status: "รอตรวจสอบการชำระเงิน",
     paymentStatus: "ยังไม่ชำระ",
