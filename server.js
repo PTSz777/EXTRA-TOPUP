@@ -16,7 +16,7 @@ const HOST = "0.0.0.0";
 const DB_FILE = path.join(__dirname, "data.json");
 const STORE_NAME = process.env.STORE_NAME || "EXTRA-TOPUP";
 
-if (process.env.TRUST_PROXY === "true") app.set("trust proxy", 1);
+app.set("trust proxy", process.env.TRUST_PROXY === "false" ? 0 : 1);
 
 app.use(helmet({
   contentSecurityPolicy: {
