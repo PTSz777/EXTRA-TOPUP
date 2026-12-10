@@ -1,11 +1,151 @@
 <!doctype html>
-<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090b14"><title>EXTRA-TOPUP | เติมเกมออนไลน์</title><link rel="stylesheet" href="/style.css"></head>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090b14">
+
+  <title>EXTRA-TOPUP | เติมเกมออนไลน์</title>
+
+  <!-- CSS ใหม่ -->
+  <link rel="stylesheet" href="./public/style.css?v=3">
+</head>
+
 <body>
-<header class="top"><a class="brand" href="#"><span class="brandmark">E</span><span>EXTRA<span class="accent">-TOPUP</span><small>GAME STORE</small></span></a><nav><a href="#games">สินค้า</a><a href="#how">วิธีใช้งาน</a><button class="ghost" onclick="openTrack()">เช็กออเดอร์</button><button class="admin-link" onclick="openAdmin()">ADMIN</button></nav></header>
+
+<header class="top">
+  <a class="brand" href="#">
+    <span class="brandmark">E</span>
+    <span>
+      EXTRA<span class="accent">-TOPUP</span>
+      <small>GAME STORE</small>
+    </span>
+  </a>
+
+  <nav>
+    <a href="#games">สินค้า</a>
+    <a href="#how">วิธีใช้งาน</a>
+    <button class="ghost" onclick="openTrack()">เช็กออเดอร์</button>
+    <button class="admin-link" onclick="openAdmin()">ADMIN</button>
+  </nav>
+</header>
+
 <main>
-<section class="hero"><div class="hero-copy"><div class="eyebrow"><i></i> เติมเกมออนไลน์ 24 ชั่วโมง</div><h1>เติมเกมไว<br><span class="gradient">ได้ของชัวร์</span></h1><p>เลือกแพ็กเกจ กรอก Player ID และส่งคำสั่งซื้อได้ในไม่กี่ขั้นตอน</p><a class="primary" href="#games">เลือกเกมที่ต้องการ <b>↗</b></a><div class="stats"><div><b>24/7</b><small>เปิดรับออเดอร์</small></div><div><b>FAST</b><small>ขั้นตอนง่าย</small></div><div><b>SECURE</b><small>ข้อมูลเป็นส่วนตัว</small></div></div></div><div class="hero-art"><div class="orb orb1"></div><div class="orb orb2"></div><div class="game-card"><div class="game-icon">⚡</div><span>EXTRA POWER</span><strong>TOP UP<br>YOUR GAME</strong><small>LEVEL UP YOUR PLAY</small></div><div class="float-chip">✦ เติมง่ายในไม่กี่ขั้นตอน</div></div></section>
-<section id="games" class="section"><div class="section-head"><div><div class="eyebrow">OUR CATALOG</div><h2>เลือกเกมของคุณ</h2><p>แพ็กเกจยอดนิยม พร้อมให้เลือกซื้อ</p></div><input id="search" class="search" placeholder="ค้นหาเกมหรือแพ็กเกจ..." oninput="renderProducts()"></div><div id="gamesFilter" class="filters"></div><div id="products" class="products"><div class="loading">กำลังโหลดสินค้า...</div></div></section>
-<section id="how" class="how section"><div class="eyebrow">HOW IT WORKS</div><h2>เติมเกมง่าย ๆ 3 ขั้นตอน</h2><div class="steps"><article><span>01</span><h3>เลือกแพ็กเกจ</h3><p>เลือกเกมและจำนวนที่ต้องการเติม</p></article><article><span>02</span><h3>กรอกข้อมูลผู้เล่น</h3><p>ใส่ Player ID และ Server ให้ถูกต้อง</p></article><article><span>03</span><h3>ชำระเงินและรับสินค้า</h3><p>ตรวจสอบสถานะคำสั่งซื้อจากเลขออเดอร์</p></article></div></section>
-</main><footer><a class="brand" href="#"><span class="brandmark">E</span><span>EXTRA<span class="accent">-TOPUP</span><small>GAME STORE</small></span></a><p>© 2026 EXTRA-TOPUP. All rights reserved.</p><small>โปรดตรวจสอบ Player ID ก่อนยืนยันคำสั่งซื้อ</small></footer>
-<div id="modal" class="modal hidden"><div class="dialog"><button class="close" onclick="closeModal()">×</button><div id="modalBody"></div></div></div>
-<script src="/app.js"></script></body></html>
+
+  <section class="hero">
+    <div class="hero-copy">
+      <div class="eyebrow">
+        <i></i> เติมเกมออนไลน์ 24 ชั่วโมง
+      </div>
+
+      <h1>
+        เติมเกมไว<br>
+        <span class="gradient">ได้ของชัวร์</span>
+      </h1>
+
+      <p>
+        เลือกแพ็กเกจ กรอก Player ID
+        และส่งคำสั่งซื้อได้ในไม่กี่ขั้นตอน
+      </p>
+
+      <a class="primary" href="#games">
+        เลือกเกมที่ต้องการ <b>↗</b>
+      </a>
+
+      <div class="stats">
+        <div><b>24/7</b><small>เปิดรับออเดอร์</small></div>
+        <div><b>FAST</b><small>ขั้นตอนง่าย</small></div>
+        <div><b>SECURE</b><small>ข้อมูลเป็นส่วนตัว</small></div>
+      </div>
+    </div>
+
+    <div class="hero-art">
+      <div class="orb orb1"></div>
+      <div class="orb orb2"></div>
+
+      <div class="game-card">
+        <div class="game-icon">⚡</div>
+        <span>EXTRA POWER</span>
+        <strong>TOP UP<br>YOUR GAME</strong>
+        <small>LEVEL UP YOUR PLAY</small>
+      </div>
+
+      <div class="float-chip">✦ เติมง่ายในไม่กี่ขั้นตอน</div>
+    </div>
+  </section>
+
+  <section id="games" class="section">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">OUR CATALOG</div>
+        <h2>เลือกเกมของคุณ</h2>
+        <p>แพ็กเกจยอดนิยม พร้อมให้เลือกซื้อ</p>
+      </div>
+
+      <input
+        id="search"
+        class="search"
+        placeholder="ค้นหาเกมหรือแพ็กเกจ..."
+        oninput="renderProducts()"
+      >
+    </div>
+
+    <div id="gamesFilter" class="filters"></div>
+
+    <div id="products" class="products">
+      <div class="loading">กำลังโหลดสินค้า...</div>
+    </div>
+  </section>
+
+  <section id="how" class="how section">
+    <div class="eyebrow">HOW IT WORKS</div>
+    <h2>เติมเกมง่าย ๆ 3 ขั้นตอน</h2>
+
+    <div class="steps">
+      <article>
+        <span>01</span>
+        <h3>เลือกแพ็กเกจ</h3>
+        <p>เลือกเกมและจำนวนที่ต้องการเติม</p>
+      </article>
+
+      <article>
+        <span>02</span>
+        <h3>กรอกข้อมูลผู้เล่น</h3>
+        <p>ใส่ Player ID และ Server ให้ถูกต้อง</p>
+      </article>
+
+      <article>
+        <span>03</span>
+        <h3>ชำระเงินและรับสินค้า</h3>
+        <p>ตรวจสอบสถานะคำสั่งซื้อจากเลขออเดอร์</p>
+      </article>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <a class="brand" href="#">
+    <span class="brandmark">E</span>
+    <span>
+      EXTRA<span class="accent">-TOPUP</span>
+      <small>GAME STORE</small>
+    </span>
+  </a>
+
+  <p>© 2026 EXTRA-TOPUP. All rights reserved.</p>
+  <small>โปรดตรวจสอบ Player ID ก่อนยืนยันคำสั่งซื้อ</small>
+</footer>
+
+<div id="modal" class="modal hidden">
+  <div class="dialog">
+    <button class="close" onclick="closeModal()">×</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<!-- JavaScript -->
+<script src="./public/app.js?v=3"></script>
+
+</body>
+</html>
